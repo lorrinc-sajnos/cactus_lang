@@ -16,7 +16,7 @@ public class CactusLangModelTest {
         //TODO test more stuff
         CactusLangModel.InitCactusLang();
         
-        var primitives = NumberType.GetPrimitives();
+        var primitives = IntegerType.GetPrimitives();
 
         foreach (var primitive in primitives) {
             Assert.IsNotNull(primitive);

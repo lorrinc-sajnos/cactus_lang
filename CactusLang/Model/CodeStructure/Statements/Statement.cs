@@ -3,13 +3,8 @@ using CactusLang.Tags;
 
 namespace CactusLang.Model.CodeStructure.Statements;
 
-public abstract class Statement {
-    public CodeBlock CodeBlock { get; }
+public abstract class Statement(CodeBlock parentBlock) {
+    public CodeBlock CodeBlock { get; } = parentBlock;
 
-    public TagContainer TagContainer { get; private set; }
-
-    public Statement(CodeBlock parentBlock) {
-        CodeBlock = parentBlock;
-        TagContainer = new TagContainer();
-    }
+    public TagContainer TagContainer { get; private set; } = new();
 }

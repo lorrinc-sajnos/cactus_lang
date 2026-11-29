@@ -1,54 +1,72 @@
 using System.Globalization;
 using CactusLang.Model.Types;
+using CactusLang.Model.Types.Literals;
 
 namespace CactusLang.Util;
 
-public enum FloatType {
-    NAN, SINGLE, DOUBLE
+public enum FloatCategory {
+    P_NAN,
+    N_NAN,
+    SINGLE,
+    DOUBLE
 }
 
-public struct FloatLiteralResult {
-    public double Value { get; private set; }
-    public float FloatValue { get; private set; }
-    public double DoubleValue { get; private set; }
-    public FloatType Type { get; private set; }
+public class FloatLiteralValue {
+    public double Value { get; }
+    public float FloatValue { get; }
+    public double DoubleValue { get; }
+    public FloatCategory Category { get; }
 
-    public FloatLiteralResult(float value) {
+
+    private FloatLiteralValue(double value, FloatCategory category, float floatValue, double doubleValue) {
         Value = value;
-        Type = FloatType.SINGLE;
-        FloatValue = value;
-        DoubleValue = double.NaN;
-    }
-    public FloatLiteralResult(double value) {
-        Value = value;
-        Type = FloatType.DOUBLE;
+        Category = FloatCategory.DOUBLE;
         FloatValue = float.NaN;
         DoubleValue = value;
     }
 
+    public static FloatLiteralValue GetF32(float value) {
+        return new FloatLiteralValue(
+            category: FloatCategory.SINGLE,
+            value: value,
+            floatValue: value,
+            doubleValue: double.NaN
+        );
+    }
+    public static  FloatLiteralValue GetF64(double value) {
+        return new FloatLiteralValue(
+            category: FloatCategory.DOUBLE,
+            value: value,
+            floatValue: (float)value,
+            doubleValue: value
+        );
+    }
 
     // ReSharper disable once InconsistentNaming
-    public static FloatLiteralResult NAN = new FloatLiteralResult() {
-        Type = FloatType.NAN, 
-        Value = double.NaN, 
-        FloatValue = float.NaN ,  
-        DoubleValue = double.NaN 
-    };
+    public static FloatLiteralValue NAN = new FloatLiteralValue(
+        category: FloatCategory.P_NAN,
+        value: double.NaN,
+        floatValue: float.NaN,
+        doubleValue: double.NaN
+    );
 }
 
 public static class FloatParser {
-    public static FloatLiteralResult Parse(string rawText) {
-        FloatType type =  FloatType.NAN;
-        string text = rawText;
+    public static FloatLiteralValue? Parse(string rawText) {
+        FloatCategory type = FloatCategory.P_NAN;
+        string text = rawText.Replace("_", "");
         char lastChar = text.ToLower()[^1];
-        
-        if(lastChar== LiteralIntegerType.FLOAT_POSTFIX_SINGLE) {
-            type = FloatType.SINGLE;
+
+        if (lastChar == LiteralIntegerType.FLOAT_POSTFIX_SINGLE) {
+            type = FloatCategory.SINGLE;
             text = rawText.Substring(0, text.Length - 1);
         }
-        else if(lastChar==LiteralIntegerType.FLOAT_POSTFIX_DOUBLE) {
-            type = FloatType.DOUBLE;
+        else if (lastChar == LiteralIntegerType.FLOAT_POSTFIX_DOUBLE) {
+            type = FloatCategory.DOUBLE;
             text = rawText.Substring(0, text.Length - 1);
+        }
+        else {
+            return null;
         }
 
         double value;
@@ -56,17 +74,13 @@ public static class FloatParser {
             value = double.Parse(text, CultureInfo.InvariantCulture);
         }
         catch (Exception) {
-            return FloatLiteralResult.NAN;
+            return FloatLiteralValue.NAN;
         }
 
-        switch (type) {
-            case  FloatType.SINGLE:
-                return new FloatLiteralResult((float)value);
-            case  FloatType.DOUBLE:
-                return new FloatLiteralResult((double)value);
-            default:
-                return FloatLiteralResult.NAN;
-        }
-        
+        return type switch {
+            FloatCategory.SINGLE => FloatLiteralValue.GetF32((float)value),
+            FloatCategory.DOUBLE => FloatLiteralValue.GetF64(value),
+            _ => FloatLiteralValue.NAN
+        };
     }
 }

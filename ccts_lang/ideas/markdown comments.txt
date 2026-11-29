@@ -1,0 +1,25 @@
+/// # {file}
+/// The main file of the program.
+
+
+/// ## {id}
+/// The entrypoint of the program.
+i32 main() { 
+	return 0;
+}
+
+/// ### {id}
+/// A local variable used for storing a string.
+ch08* inner_str;
+
+GENERATES TO A MARKDOWN FILE:---------------
+
+# main.ccts
+The main file of the program.
+
+
+## i32 main()
+The entrypoint of the program. 
+
+### ch08* inner_str;
+A local variable used for storing a string.

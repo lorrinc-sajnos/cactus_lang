@@ -1,13 +1,13 @@
-using CactusLang.Model.Operators.ObjectRefference;
+using CactusLang.Model.Operators.ObjectReferences;
 using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.ObjectReference;
 
-public class ObjectFieldRefExp(PrimaryExpression objExpression, ObjectFieldRef fieldRef) : PrimaryExpression {
+public class ObjectFieldRefExp(PrimaryExpression objExpression, FieldReference fieldReference) : PrimaryExpression {
     public PrimaryExpression Object { get; } = objExpression;
-    public ObjectFieldRef FieldRef { get; } = fieldRef;
+    public FieldReference FieldReference { get; } = fieldReference;
 
     public override bool IsLValue() => true;
 
-    public override CactusType GetResultType() => FieldRef.Variable!.Type;
+    public override CactusType GetResultType() => FieldReference.Field!.Type;
 }

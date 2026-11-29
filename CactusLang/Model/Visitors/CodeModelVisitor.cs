@@ -7,14 +7,13 @@ using CactusLang.Model.CodeStructure.Expressions;
 using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions;
 using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.LiteralExpressions;
 using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.ObjectReference;
-using CactusLang.Model.CodeStructure.FileContent;
 using CactusLang.Model.CodeStructure.Statements;
 using CactusLang.Model.CodeStructure.Statements.ControlFlow;
 using CactusLang.Model.Operators;
-using CactusLang.Model.Operators.ObjectRefference;
+using CactusLang.Model.Operators.ObjectReferences;
 using CactusLang.Model.Operators.Unary;
 using Expression = CactusLang.Model.CodeStructure.Expressions.Expression;
-using ObjectFieldRef = CactusLang.Model.Operators.ObjectRefference.ObjectFieldRef;
+
 // ReSharper disable VirtualMemberNeverOverridden.Global
 // ReSharper disable UnusedParameter.Global
 
@@ -58,14 +57,14 @@ public class CodeModelVisitor<T> {
         var results = new List<T>();
 
         foreach (var fileStruct in fileStructs) {
-            var strResult = VisitFileStruct(fileStruct);
+            var strResult = VisitCactusStruct(fileStruct);
             results.Add(strResult);
         }
 
         return GetResult(results);
     }
 
-    protected virtual T VisitFileStruct(CactusStruct cactusStruct) {
+    protected virtual T VisitCactusStruct(CactusStruct cactusStruct) {
         var results = new List<T>();
 
         foreach (var field in cactusStruct.Fields.GetFields()) {
@@ -337,7 +336,7 @@ public class CodeModelVisitor<T> {
                 primExpResult = VisitObjectFieldRefExp(objectFieldRefExp);
                 break;
             case MethodCallExp objectFuncCallExp:
-                primExpResult = VisitObjectFuncCallExp(objectFuncCallExp);
+                primExpResult = VisitMethodCallExp(objectFuncCallExp);
                 break;
             case Alloc alloc:
                 primExpResult = VisitAlloc(alloc);
@@ -401,9 +400,9 @@ public class CodeModelVisitor<T> {
         switch (literalExpression) {
             default:
                 throw new NotImplementedException($"Literal expression {literalExpression} is not implemented");
-            case FloatLiteral floatLiteral:
+            case FloatLiteralExpr floatLiteral:
                 return VisitFloatLiteralExpression(floatLiteral);
-            case IntLiteral intLiteral:
+            case IntLiteralExpr intLiteral:
                 return VisitIntLiteralExpression(intLiteral);
         }
     }
@@ -416,8 +415,8 @@ public class CodeModelVisitor<T> {
 
     //protected virtual T VisitStructFieldRefExp()
 
-    protected virtual T VisitObjectFuncCallExp(MethodCallExp methodCallExp) {
-        var results = new List<T> { VisitPrimaryExpression(methodCallExp.Object) };
+    protected virtual T VisitMethodCallExp(MethodCallExp methodCallExp) {
+        var results = new List<T> { VisitPrimaryExpression(methodCallExp.EntityExpr) };
         results.AddRange(methodCallExp.GetParameters().Select(VisitExpression));
 
         return GetResult(results);
@@ -435,12 +434,12 @@ public class CodeModelVisitor<T> {
 
     #region Literal Expression
 
-    protected virtual T VisitFloatLiteralExpression(FloatLiteral literalExpression) {
+    protected virtual T VisitFloatLiteralExpression(FloatLiteralExpr literalExprExpression) {
         //Nothing to visit!
         return _success;
     }
 
-    protected virtual T VisitIntLiteralExpression(IntLiteral literalExpression) {
+    protected virtual T VisitIntLiteralExpression(IntLiteralExpr literalExprExpression) {
         //Nothing to visit!
         return _success;
     }
@@ -465,14 +464,14 @@ public class CodeModelVisitor<T> {
                 throw new NotImplementedException($"Operator {op} is not implemented");
             case AddressOperator addressOperator:
                 return VisitAddressOperator(addressOperator);
-            case BaseUnaryOp checkUnaryOp:
+            case PrimitiveUnaryOp checkUnaryOp:
                 return VisitBaseUnaryOp(checkUnaryOp);
             case DereferenceOperator dereferenceOperator:
                 return VisitDereferenceOperator(dereferenceOperator);
 
-            case ObjectFieldRef objectFieldRef:
+            case FieldReference objectFieldRef:
                 return VisitObjectFieldRef(objectFieldRef);
-            case ObjectFuncCall objectFuncCall:
+            case MethodCall objectFuncCall:
                 return VisitObjectFuncCall(objectFuncCall);
         }
     }
@@ -482,7 +481,7 @@ public class CodeModelVisitor<T> {
         return _success;
     }
 
-    protected virtual T VisitBaseUnaryOp(BaseUnaryOp checkUnaryOp) {
+    protected virtual T VisitBaseUnaryOp(PrimitiveUnaryOp checkUnaryOp) {
         //Nothing to visit!
         return _success;
     }
@@ -492,12 +491,12 @@ public class CodeModelVisitor<T> {
         return _success;
     }
 
-    protected virtual T VisitObjectFieldRef(ObjectFieldRef objectFieldRef) {
+    protected virtual T VisitObjectFieldRef(FieldReference fieldReference) {
         //Nothing to visit!
         return _success;
     }
 
-    protected virtual T VisitObjectFuncCall(ObjectFuncCall objectFuncCall) {
+    protected virtual T VisitObjectFuncCall(MethodCall methodCall) {
         //Nothing to visit!
         return _success;
     }

@@ -26,22 +26,21 @@ public class IncludedFile : IEntity {
         public override int Size => throw new NotImplementedException();
         public override bool IsAbstract => true;
 
-        public override bool CanImplicitCastInto(CactusType superiorType) => false;
     }
 
 
-    public CactusMethod? GetExactFunction(FunctionSymbol id) => CactusFile.GetExactFunction(id);
+    public CactusMethod? GetExactMethod(FunctionSymbol id) => CactusFile.GetExactMethod(id);
 
-    public bool ContainsExactFunction(FuncCandidate id) => CactusFile.ContainsExactFunction(id);
+    public bool ContainsExactMethod(FuncCandidate id) => CactusFile.ContainsExactMethod(id);
 
-    public CactusMethod? GetExactFunction(FuncCandidate sign) => CactusFile.GetExactFunction(sign);
+    public CactusMethod? GetExactMethod(FuncCandidate sign) => CactusFile.GetExactMethod(sign);
 
-    public CactusMethod? GetMatchingFunction(FuncCandidate id) => CactusFile.GetMatchingFunction(id);
+    public CactusMethod? GetMatchingMethod(FuncCandidate id) => CactusFile.GetMatchingMethod(id);
 
-    public bool ContainsMatchingFunction(FuncCandidate id) => CactusFile.ContainsMatchingFunction(id);
+    public bool ContainsMatchingMethod(FuncCandidate id) => CactusFile.ContainsMatchingMethod(id);
 
     public FunctionSymbol? GetMatchingId(FuncCandidate signature) => CactusFile.GetMatchingId(signature);
-    public List<CactusMethod> GetFunctions() => CactusFile.GetFunctions();
+    public List<CactusMethod> GetMethods() => CactusFile.GetMethods();
 
     public CactusField? GetField(string name) => CactusFile.GetField(name);
 

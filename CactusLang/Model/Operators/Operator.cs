@@ -12,20 +12,20 @@ public abstract class Operator {
     }
     public OperatorLvl Level { get; private set; }
 
-    private string _id;
+    private readonly string _id;
     public string GetId() => _id;
 
-    public static Operator GetById(string id) => Operators[id];
+    public static Operator GetById(string id) => _operators[id];
 
-    private static readonly Dictionary<string, Operator> Operators = new();
+    private static readonly Dictionary<string, Operator> _operators = new();
     
-    public static List<Operator> GetOperators() => Operators.Values.ToList();
+    public static List<Operator> GetOperators() => _operators.Values.ToList();
     
 
     protected Operator(string format, OperatorLvl level) {
         Level = level;
         _id = format;
-        Operators.Add(format, this);
+        _operators.Add(format, this);
     }
     //protected
     

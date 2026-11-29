@@ -1,22 +1,17 @@
-using CactusLang.Model.Operators.ObjectRefference;
+using CactusLang.Model.Operators.ObjectReferences;
 using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.ObjectReference;
 
-public class MethodCallExp : PrimaryExpression {
-    public PrimaryExpression Object { get; }
+public class MethodCallExp(PrimaryExpression entityExprExpr, List<Expression> parameters, MethodCall methodCall)
+    : PrimaryExpression {
+    public PrimaryExpression EntityExpr { get; } = entityExprExpr;
 
-    public ObjectFuncCall FuncCall { get; }
+    public MethodCall MethodCall { get; } = methodCall;
 
-    List<Expression> _parameters;
-    public List<Expression> GetParameters() => _parameters;
+    public List<Expression> GetParameters() => parameters;
 
     public override bool IsLValue() => true;
-    public MethodCallExp(PrimaryExpression objExpression, List<Expression> parameters, ObjectFuncCall funcCall) {
-        FuncCall = funcCall;
-        Object = objExpression;
-        _parameters = parameters;
-    }
 
-    public override CactusType GetResultType() => FuncCall.ReturnType;
+    public override CactusType GetResultType() => MethodCall.ReturnType;
 }

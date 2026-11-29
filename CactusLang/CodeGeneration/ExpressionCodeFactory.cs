@@ -4,16 +4,17 @@ using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions;
 using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.LiteralExpressions;
 using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.ObjectReference;
 using CactusLang.Model.CodeStructure.Entities.Structs;
-using CactusLang.Model.Operators.ObjectRefference;
+using CactusLang.Model.Operators.ObjectReferences;
 using CactusLang.Model.Operators.Unary;
+using CactusLang.Model.Types.EntityTypes;
 using CactusLang.Model.Visitors;
 
 namespace CactusLang.CodeGeneration;
 
-public class ExpressionCodeFactory(NameResolver resolver, Expression expression, CactusFileGenerator.State state)
+public class ExpressionCodeFactory(NameResolver resolver, Expression expression, FileGenerator.State state)
     : CodeModelVisitor<string>("", null!) {
     public static string Manufacture(NameResolver resolver, Expression expression,
-        CactusFileGenerator.State state = new()) {
+        FileGenerator.State state = new()) {
         ExpressionCodeFactory factory = new(resolver, expression, state);
         return factory.Manufacture();
     }
@@ -74,34 +75,35 @@ public class ExpressionCodeFactory(NameResolver resolver, Expression expression,
     protected override string VisitObjectFieldRefExp(ObjectFieldRefExp objectFieldRefExp) {
         switch (objectFieldRefExp.Object) {
             case IncludedFileRef fileRef:
-                return resolver.GetMemberField(objectFieldRefExp.FieldRef.Variable);
+                return resolver.GetMemberField(objectFieldRefExp.FieldReference.Field);
             default:
                 string objPtr = VisitExpression(objectFieldRefExp.Object);
-                string fieldName = resolver.GetField(objectFieldRefExp.FieldRef.Variable);
+                string fieldName = resolver.GetField(objectFieldRefExp.FieldReference.Field);
 
-                if (objectFieldRefExp.FieldRef.AccessType == AccessType.REFERENCE)
+                if (objectFieldRefExp.FieldReference.AccessType == AccessType.REFERENCE)
                     return $"{objPtr}->{fieldName}";
                 return $"{objPtr}.{fieldName}";
         }
     }
 
-    protected override string VisitObjectFuncCallExp(MethodCallExp methodCallExp) {
+    protected override string VisitMethodCallExp(MethodCallExp methodCallExp) {
         string funcName;
         List<string> funcParams = [];
-
-        switch (methodCallExp.FuncCall.Function) {
-            case StructMethod structFunc: {
-                funcName = resolver.GetStructRefFunc(structFunc);
+        
+        switch (methodCallExp.EntityExpr.GetResultType()) {
+            case StructType: {
+                //funcName = resolver.GetStructRefFunc(structFunc);
+                funcName = resolver.GetMethod(methodCallExp.MethodCall.Method) ;
 
                 //If 
-                string objPtr = VisitExpression(methodCallExp.Object);
+                string objPtr = VisitExpression(methodCallExp.EntityExpr);
                 funcParams.Add(objPtr);
                 break;
             }
             //If methodCall just needs a prefix
             default:
-                var fn = methodCallExp.FuncCall.Function;
-                funcName = resolver.GetMemberFunction(fn);
+                var fn = methodCallExp.MethodCall.Method;
+                funcName = resolver.GetMethod(fn);
                 break;
         }
 

@@ -7,11 +7,11 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.Scopes;
 
-public class MemberFuncScope : Scope {
+public class MethodScope : Scope {
     private readonly IEntity _mHolder;
     private VariableSymbol _thisPtr;
 
-    public MemberFuncScope(CactusStruct mHolder) {
+    public MethodScope(CactusStruct mHolder) {
         _mHolder = mHolder;
         _thisPtr = new VariableSymbol(_mHolder.MemberType.GetPointer(), "this");
 
@@ -20,13 +20,13 @@ public class MemberFuncScope : Scope {
 
     private void InitVariables() {
         foreach (var varSymbol in _mHolder.GetFields()) {
-            var result = AddVariable(new MemberFieldRefSymbol(_mHolder, varSymbol.Symbol));
+            var result = AddVariable(new FieldSymbol(_mHolder, varSymbol.Symbol));
         }
     }
 
     public override CactusFunction? GetMatchingFunction(FuncCandidate signature) {
-        if (_mHolder.ContainsMatchingFunction(signature))
-            return _mHolder.GetMatchingFunction(signature);
+        if (_mHolder.ContainsMatchingMethod(signature))
+            return _mHolder.GetMatchingMethod(signature);
 
         return base.GetMatchingFunction(signature);
     }

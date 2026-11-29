@@ -8,14 +8,14 @@ public class CompOperator : Operator {
     public CompOperator(string format, OperatorLvl level) : base(format, level) { }
 
     public override CactusType GetResultType(CactusType lhs, CactusType rhs) {
-        if(!lhs.IsNumber  || !rhs.IsNumber){
+        if(lhs is not NumberType  || rhs is not NumberType){
             if (lhs.Equals(rhs))
-                return NumberType.BOOL;
+                return PrimitiveType.BOOL;
             return ErrorType.ERROR;
         }
         
         if (lhs.CanBeUsedAs(rhs) || rhs.CanBeUsedAs(lhs))
-            return NumberType.BOOL;
+            return PrimitiveType.BOOL;
         return ErrorType.ERROR;
     }
 }

@@ -25,7 +25,7 @@ public class FileTypeTable {
         AddPrimitives();
     }
     
-    public CactusType? GetFromName(string rawText) {
+    public CactusType? GetFromCode(string rawText) {
         //Works, because * can only be at the end of the type
         int ptrLvl = rawText.Count(c => c == '*');
         string trueName = rawText.Substring(0, rawText.Length - ptrLvl);
@@ -47,7 +47,7 @@ public class FileTypeTable {
             return GetIncludedType(parentChain, ctx);
         }
 
-        var type = GetFromName(rawText);
+        var type = GetFromCode(rawText);
         if (type == null)
             return _errorHandler.ErrorInType(CactusError.TYPE_NOT_FOUND, ctx, ctx.GetText());
 
@@ -79,7 +79,7 @@ public class FileTypeTable {
 
     //Primitives
     private void AddPrimitives() {
-        foreach (var primitive in NumberType.GetPrimitives()) {
+        foreach (var primitive in PrimitiveType.GetPrimitives()) {
             _types.Add(primitive.Name, primitive);
         }
     }

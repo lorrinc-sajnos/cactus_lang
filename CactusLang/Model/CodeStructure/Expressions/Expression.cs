@@ -6,7 +6,6 @@ namespace CactusLang.Model.CodeStructure.Expressions;
 public abstract class Expression {
     public abstract CactusType GetResultType();
     public abstract bool IsLValue();
-    public bool IsRValue() => !IsLValue();
     
     public class Error : Expression {
         public Error() { }

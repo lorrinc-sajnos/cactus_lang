@@ -314,17 +314,17 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <return>The visitor result.</return>
 	Result VisitPrimaryExp([NotNull] GrammarParser.PrimaryExpContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.objFuncCall"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.methodCall"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitObjFuncCall([NotNull] GrammarParser.ObjFuncCallContext context);
+	Result VisitMethodCall([NotNull] GrammarParser.MethodCallContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.objFieldRef"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitObjFieldRef([NotNull] GrammarParser.ObjFieldRefContext context);
+	Result VisitFieldRef([NotNull] GrammarParser.FieldRefContext context);
 	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.primaryExpVal"/>.
 	/// </summary>
@@ -337,12 +337,6 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
 	Result VisitAccOp([NotNull] GrammarParser.AccOpContext context);
-	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	/// <return>The visitor result.</return>
-	Result VisitFieldRef([NotNull] GrammarParser.FieldRefContext context);
 	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.parenthsExp"/>.
 	/// </summary>

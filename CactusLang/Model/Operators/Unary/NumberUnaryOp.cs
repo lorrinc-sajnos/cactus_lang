@@ -4,11 +4,11 @@ using CactusLang.Model.Types.PrimitiveTypes;
 
 namespace CactusLang.Model.Operators.Unary;
 
-public class BaseUnaryOp(UnaryOp.Side side, string format, Func<NumberType, bool> check) 
+public class PrimitiveUnaryOp(UnaryOp.Side side, string format, Func<PrimitiveType, bool> check) 
     : UnaryOp(side, format) {
     
     public override CactusType Evaluate(CactusType val) {
-        if (val is not NumberType prim)
+        if (val is not IntegerType prim)
             return ErrorType.ERROR;
 
         //If fails check

@@ -12,8 +12,4 @@ public class ErrorType : CactusType {
     public static readonly ErrorType ERROR = new();
 
     public override CactusType GetPointer() => ERROR;
-
-    public override bool CanImplicitCastInto(CactusType other) {
-        return false;
-    }
 }

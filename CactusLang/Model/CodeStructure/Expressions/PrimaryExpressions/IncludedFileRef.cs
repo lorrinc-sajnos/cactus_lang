@@ -2,6 +2,7 @@ using CactusLang.Model.CodeStructure.Entities.IncludedFiles;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
 using CactusLang.Model.Types.Abstract;
+using CactusLang.Model.Types.EntityTypes;
 
 namespace CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions;
 

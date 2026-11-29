@@ -1,15 +1,17 @@
 using System.Numerics;
 using CactusLang.Model.Types;
+using CactusLang.Model.Types.Literals;
 using CactusLang.Model.Types.PrimitiveTypes;
 
 namespace CactusLang.Util;
 
 public static class IntegerParser {
-    public static BigInteger? Parse(string input) {
+    public static BigInteger? Parse(string rawText) {
+        string input = rawText.Replace("_", "");
         string prefix = "";
 
         if (input.Length > 2)
-            prefix = input[0..2];
+            prefix = input[..2];
 
         try {
             switch (prefix) {
@@ -29,28 +31,28 @@ public static class IntegerParser {
     }
 
     public static List<CactusType> GetLiteralTypes(BigInteger value) {
-        List<CactusType> types = new();
+        List<CactusType> types = [];
 
         //8-bit
         if (value >= byte.MinValue && value <= byte.MaxValue)
-            types.Add(NumberType.U08);
+            types.Add(IntegerType.U08);
         if (value >= sbyte.MinValue && value <= sbyte.MaxValue)
-            types.Add( NumberType.I08);
+            types.Add( IntegerType.I08);
         //16-bit
         if (value >= ushort.MinValue && value <= ushort.MaxValue)
-            types.Add(NumberType.U16);
+            types.Add(IntegerType.U16);
         if (value >= short.MinValue && value <= short.MaxValue)
-            types.Add( NumberType.I16);
+            types.Add( IntegerType.I16);
         //32-bit
         if (value >= uint.MinValue && value <= uint.MaxValue)
-            types.Add( NumberType.U32);
+            types.Add( IntegerType.U32);
         if (value >= int.MinValue && value <= int.MaxValue)
-            types.Add( NumberType.I32);
+            types.Add( IntegerType.I32);
         //64-bit
         if (value >= ulong.MinValue && value <= ulong.MaxValue)
-            types.Add( NumberType.U64);
+            types.Add( IntegerType.U64);
         if (value >= long.MinValue && value <= long.MaxValue)
-            types.Add( NumberType.I64);
+            types.Add( IntegerType.I64);
 
         return types;
     }
@@ -70,12 +72,12 @@ public static class IntegerParser {
     }
 
     private static int GetDigitValue(char digit) {
-        if (digit >= '0' && digit <= '9')
+        if (digit is >= '0' and <= '9')
             return digit - '0';
 
         char lwr = char.ToLower(digit);
 
-        if (lwr >= 'a' && lwr <= 'f')
+        if (lwr is >= 'a' and <= 'f')
             return lwr - 'a' + 10;
         return -1;
     }

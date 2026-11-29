@@ -600,29 +600,29 @@ public partial class GrammarBaseListener : IGrammarListener {
 	/// <param name="context">The parse tree.</param>
 	public virtual void ExitPrimaryExp([NotNull] GrammarParser.PrimaryExpContext context) { }
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.objFuncCall"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.methodCall"/>.
 	/// <para>The default implementation does nothing.</para>
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	public virtual void EnterObjFuncCall([NotNull] GrammarParser.ObjFuncCallContext context) { }
+	public virtual void EnterMethodCall([NotNull] GrammarParser.MethodCallContext context) { }
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.objFuncCall"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.methodCall"/>.
 	/// <para>The default implementation does nothing.</para>
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	public virtual void ExitObjFuncCall([NotNull] GrammarParser.ObjFuncCallContext context) { }
+	public virtual void ExitMethodCall([NotNull] GrammarParser.MethodCallContext context) { }
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.objFieldRef"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
 	/// <para>The default implementation does nothing.</para>
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	public virtual void EnterObjFieldRef([NotNull] GrammarParser.ObjFieldRefContext context) { }
+	public virtual void EnterFieldRef([NotNull] GrammarParser.FieldRefContext context) { }
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.objFieldRef"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
 	/// <para>The default implementation does nothing.</para>
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	public virtual void ExitObjFieldRef([NotNull] GrammarParser.ObjFieldRefContext context) { }
+	public virtual void ExitFieldRef([NotNull] GrammarParser.FieldRefContext context) { }
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.primaryExpVal"/>.
 	/// <para>The default implementation does nothing.</para>
@@ -647,18 +647,6 @@ public partial class GrammarBaseListener : IGrammarListener {
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	public virtual void ExitAccOp([NotNull] GrammarParser.AccOpContext context) { }
-	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
-	/// <para>The default implementation does nothing.</para>
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	public virtual void EnterFieldRef([NotNull] GrammarParser.FieldRefContext context) { }
-	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
-	/// <para>The default implementation does nothing.</para>
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	public virtual void ExitFieldRef([NotNull] GrammarParser.FieldRefContext context) { }
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.parenthsExp"/>.
 	/// <para>The default implementation does nothing.</para>

@@ -115,7 +115,7 @@ codeBody: BODY_OPN (statement)* BODY_CLS;
 
 statement
     : tags?
-    (varDcl EOS
+    ( varDcl EOS
     | expressionStatement EOS
     | returnStatement EOS
     | freeStatement EOS
@@ -211,8 +211,8 @@ primaryExp
     | opLeftUn primaryExpVal
     //| memoryAccesExp
     //referrences
-    | primaryExp objFuncCall
-    | primaryExp objFieldRef
+    | primaryExp methodCall
+    | primaryExp fieldRef
     //Other primary expressions
     | alloc
     
@@ -220,8 +220,8 @@ primaryExp
 
     //| ppc__Expression
 
-objFuncCall: accOp funcCall;
-objFieldRef: accOp fieldRef;
+methodCall: accOp funcCall;
+fieldRef: accOp varRef;
 
 
 
@@ -236,7 +236,6 @@ primaryExpVal
 
 
 accOp: OP_ACC | OP_REF;
-fieldRef: varRef;
 
 
 parenthsExp: PARN_OPN expression PARN_CLS;
@@ -461,7 +460,7 @@ EOS: ';';
 
 
 //Literals
-fragment Digit: [0-9];
+fragment Digit: [0-9] | '_';
 
 fragment HEX_PRFX: '0x';
 fragment BIN_PRFX: '0b';

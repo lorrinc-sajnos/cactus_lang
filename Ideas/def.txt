@@ -1,0 +1,20 @@
+struct CarDealer : I#Dealer {
+	
+
+
+
+}
+
+mező
+olyan változó, amely nem egy fájlhoz, hanem egy entitáshoz van kötve, amely példányosítható
+
+metódus
+olyan fgv., amely nem egy fájlhoz, hanem egy entitáshoz van kötve, amely példányosítható
+
+entitás
+bármi, aminek vannak metódusai, és mezei
+
+
+mi az objektum példány?
+primitív típusú entitás, futásidőben tudja magáról, hogy micsoda. 
+avagy felcímkézett memória

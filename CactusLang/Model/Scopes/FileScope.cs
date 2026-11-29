@@ -9,30 +9,29 @@ namespace CactusLang.Model.Scopes;
 
 public class FileScope : Scope {
     private readonly CactusFile _cactusFile;
-    private Scope _currentScope;
-    private readonly ErrorHandler _errorHandler;
-    public Scope CurrentScope => _currentScope;
+    public Scope CurrentScope { get; private set; }
+    private  readonly ErrorHandler _errorHandler;
+    public FileTypeTable FileTypeTable { get; }
 
-    public FileScope(CactusFile cactusFile,ErrorHandler errorHandler) {
+    public FileScope(CactusFile cactusFile, ErrorHandler errorHandler) {
         _cactusFile = cactusFile;
-        _errorHandler = errorHandler;
-        _currentScope = this;
-        //_fileFunctionSymbolStore = new();
+        CurrentScope = this;
+        FileTypeTable = new FileTypeTable(cactusFile);
     }
 
     public void StepIn() {
-        Scope newScope = _currentScope.CreateChild();
-        _currentScope = newScope;
+        Scope newScope = CurrentScope.CreateChild();
+        CurrentScope = newScope;
     }
 
-    public void StepInStructFunc(CactusStruct cactusStruct) {
-        MemberFuncScope newScope = new MemberFuncScope(cactusStruct);
-        _currentScope.AddChild(newScope);
-        _currentScope = newScope;
+    public void StepInMethod(CactusStruct cactusStruct) {
+        MethodScope newScope = new MethodScope(cactusStruct);
+        CurrentScope.AddChild(newScope);
+        CurrentScope = newScope;
     }
 
     public void StepOut() {
-        _currentScope = _currentScope!.Parent;
+        CurrentScope = CurrentScope!.Parent;
     }
 
     //public override FunctionSymbol? GetExactFunction(FuncId id) => _fileFunctionStore.GetExactFunction(id);
@@ -47,4 +46,11 @@ public class FileScope : Scope {
         //If result is null, try to read from file
         return null;
     }
+    
+    
+    public override CactusType? GetTypeFromCode(string rawCode) {
+        return FileTypeTable.GetFromCode(rawCode);
+    }
+
+    public override CactusType GetType(GrammarParser.TypeContext type) => FileTypeTable.GetFromCtx(type);
 }

@@ -4,10 +4,23 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure.Entities;
 
-public interface IEntity : IFunctionHolder<CactusMethod>, IFieldHolder<CactusField> {
+public interface IEntity : IFieldHolder<CactusField> {
     public string Name { get; }
 
     public FileID ParentID { get; }
 
-    public abstract CactusType MemberType { get; }
+    public CactusType MemberType { get; }
+    
+    
+    public CactusMethod? GetExactMethod(FunctionSymbol id);
+    public bool ContainsExactMethod(FuncCandidate id);
+
+    public CactusMethod? GetExactMethod(FuncCandidate sign);
+
+    public CactusMethod? GetMatchingMethod(FuncCandidate id);
+
+    public bool ContainsMatchingMethod(FuncCandidate id);
+    public FunctionSymbol? GetMatchingId(FuncCandidate signature);
+
+    public List<CactusMethod> GetMethods();
 }

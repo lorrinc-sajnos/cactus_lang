@@ -1,5 +1,6 @@
 using CactusLang.Model.CodeStructure;
 using CactusLang.Model.Symbols;
+using CactusLang.Model.Types;
 using CactusLang.Util;
 
 namespace CactusLang.Model.Scopes;
@@ -42,11 +43,11 @@ public class Scope {
     /// <param name="variable"></param>
     /// <returns>True, if a new variable was added.</returns>
     public bool AddVariable(VariableSymbol variable) {
-        if (_variables.ContainsKey(variable.Id)) {
+        if (_variables.ContainsKey(variable.Name)) {
             return false;
         }
 
-        _variables.Add(variable.Id, variable);
+        _variables.Add(variable.Name, variable);
         return true;
     }
 
@@ -62,4 +63,8 @@ public class Scope {
     public virtual int GetScopeDepth() {
         return Parent.GetScopeDepth() + 1;
     }
+
+    public virtual CactusType? GetTypeFromCode(string rawCode) => Parent.GetTypeFromCode(rawCode);
+
+    public virtual CactusType GetType(GrammarParser.TypeContext type) => Parent.GetType(type);
 }

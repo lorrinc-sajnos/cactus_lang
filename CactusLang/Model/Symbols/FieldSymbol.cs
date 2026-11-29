@@ -4,6 +4,6 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.Symbols;
 
-public class MemberFieldRefSymbol(IEntity parent, VariableSymbol symbol) : VariableSymbol(symbol) {
+public class FieldSymbol(IEntity parent, VariableSymbol symbol) : VariableSymbol(symbol) {
     public IEntity Parent { get; } = parent;
 }

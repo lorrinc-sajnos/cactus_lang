@@ -9,18 +9,28 @@ public class GroveGenerator {
 
         string headerPath = $"{Grove.RootFolder}/src/type_table.h";
         TypeTable_H = new CFile(headerPath);
+        StructTable = new StructTable();
     }
 
-    public CactusGrove Grove { get; }
-
+    private CactusGrove Grove { get; }
+    private StructTable StructTable { get; }
 
     public void GenerateSourceFiles() {
+        GenerateIDs();
+        
         GenerateCactusFiles();
-        GenerateTypeTableFile();
+        //GenerateTypeTableFile();
+    }
+
+    private void GenerateIDs() {
+        foreach (var cactusStruct in Grove.GetAllStructs()) {
+            StructTable.AddStruct(cactusStruct);
+        }
+        
     }
 
     private void GenerateCactusFiles() {
-        var mainCodeGenerator = new CactusFileGenerator(this, Grove.RootFile, Grove.RootFile.SourceFile.Path);
+        var mainCodeGenerator = new FileGenerator(this, Grove.RootFile, Grove.RootFile.SourceFile.Path, StructTable);
 
         mainCodeGenerator.GenerateEntryFileCode();
         mainCodeGenerator.GenerateFiles();
@@ -28,7 +38,7 @@ public class GroveGenerator {
         var otherFiles = Grove.GetFiles().ToList();
         otherFiles.Remove(Grove.RootFile);
         foreach (var file in otherFiles) {
-            var codeGenerator = new CactusFileGenerator(this, file, file.SourceFile.Path);
+            var codeGenerator = new FileGenerator(this, file, file.SourceFile.Path, StructTable);
 
             codeGenerator.GenerateCode();
             codeGenerator.GenerateFiles();

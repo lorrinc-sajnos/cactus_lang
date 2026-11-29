@@ -1,6 +1,5 @@
 using CactusLang.Compiling.Codefiles;
-using CactusLang.Model.CodeStructure.FileContent;
-
+using CactusLang.Model.CodeStructure;
 using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.Stores;
 using CactusLang.Model.Symbols;
@@ -41,7 +40,6 @@ public class CactusFile : IEntity {
     
     public TagContainer TagContainer { get; } = new ();
 
-    
     public ErrorHandler ErrorHandler { get; }
     
     
@@ -56,19 +54,19 @@ public class CactusFile : IEntity {
     
     #region MemberHolder Interface
 
-    public CactusMethod? GetExactFunction(FunctionSymbol id) => Functions.GetExactFunction(id);
+    public CactusMethod? GetExactMethod(FunctionSymbol id) => Functions.GetExactFunction(id);
 
-    public bool ContainsExactFunction(FuncCandidate id) => Functions.ContainsExactFunction(id);
+    public bool ContainsExactMethod(FuncCandidate id) => Functions.ContainsExactFunction(id);
 
-    public CactusMethod? GetExactFunction(FuncCandidate sign) => Functions.GetExactFunction(sign);
+    public CactusMethod? GetExactMethod(FuncCandidate sign) => Functions.GetExactFunction(sign);
 
-    public CactusMethod? GetMatchingFunction(FuncCandidate id) => Functions.GetMatchingFunction(id);
+    public CactusMethod? GetMatchingMethod(FuncCandidate id) => Functions.GetMatchingFunction(id);
 
-    public bool ContainsMatchingFunction(FuncCandidate id) => Functions.ContainsMatchingFunction(id);
+    public bool ContainsMatchingMethod(FuncCandidate id) => Functions.ContainsMatchingFunction(id);
 
     public FunctionSymbol? GetMatchingId(FuncCandidate signature) => Functions.GetMatchingId(signature);
 
-    public List<CactusMethod> GetFunctions() => Functions.GetFunctions().ConvertAll(CactusMethod (x) =>x);
+    public List<CactusMethod> GetMethods() => Functions.GetFunctions().ConvertAll(CactusMethod (x) =>x);
     public CactusField? GetField(string name) => Fields.GetField(name);
 
     public List<CactusField> GetFields() => Fields.GetFields().ConvertAll(CactusField (x) =>x);

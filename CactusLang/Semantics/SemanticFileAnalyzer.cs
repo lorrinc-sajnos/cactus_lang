@@ -7,7 +7,6 @@ using CactusLang.Model.CodeStructure;
 using CactusLang.Model.CodeStructure.CodeBlocks;
 using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.CodeStructure.Expressions;
-using CactusLang.Model.CodeStructure.FileContent;
 using CactusLang.Model.CodeStructure.Statements;
 using CactusLang.Model.CodeStructure.Statements.ControlFlow;
 using CactusLang.Model.Errors;
@@ -34,7 +33,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     private readonly SemanticAnalyzer _analyzer;
 
     private readonly GrammarParser _parser;
-    public FileTypeTable FileTypeTable { get; }
+    private FileTypeTable _typeTable { get; }
 
     private readonly FileScope _fileScope;
     private readonly TagFactory _tagFactory;
@@ -67,7 +66,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         _parser.AddErrorListener(ErrorHandler.ErrorListener);
 
         _fileScope = new FileScope(CurrentFile, ErrorHandler);
-        FileTypeTable = new FileTypeTable(file);
+        _typeTable = _fileScope.FileTypeTable;
         _tagFactory = new();
     }
 
@@ -151,7 +150,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
                 CactusStruct cactusStruct = new CactusStruct(structName, CurrentFile);
                 Debug.LogLine($"Struct {structName} declared");
 
-                FileTypeTable.DeclareStruct(cactusStruct);
+                _typeTable.DeclareStruct(cactusStruct);
                 bool success = CurrentFile.DeclStructStore.AddStruct(cactusStruct); //TODO err Already defined?
 
                 if (!success) {
@@ -165,20 +164,20 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         foreach (var statement in statements) {
             if (statement.structDcl() != null) {
                 var structDcl = statement.structDcl();
-                CactusStruct? cactusStruct = FileTypeTable.GetStructFromTokens(structDcl);
+                CactusStruct? cactusStruct = _typeTable.GetStructFromTokens(structDcl);
                 Debug.LogLine($"@Struct  {cactusStruct.Name}:");
 
                 var structBody = structDcl.structBody();
 
                 //Instance Methods
                 foreach (var funcDec in structBody.funcDcl()) {
-                    RegisterStructFuncDcl(cactusStruct, funcDec);
+                    RegisterMethodDcl(cactusStruct, funcDec);
                     Debug.LogLine($"\tAdded function: {funcDec.funcDclHeader().GetText()}");
                 }
 
                 //Fields
                 foreach (var fieldDcl in structBody.fieldDcl()) {
-                    RegisterStructFieldDcl(cactusStruct, fieldDcl);
+                    RegisterFieldDcl(cactusStruct, fieldDcl);
                     Debug.LogLine($"\tAdded variable: {fieldDcl.GetText()}");
                 }
             }
@@ -206,12 +205,12 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     private void RegisterFileFuncDcl(GP.FuncDclContext ctx) {
         var header = ctx.funcDclHeader();
         string funcName = header.funcName().GetText();
-        CactusType returnType = FileTypeTable.GetFromCtx(header.returnType().type());
+        CactusType returnType = CurrentScope.GetType(header.returnType().type());
         FunctionSymbol funcSymb = new FunctionSymbol(returnType, funcName, CurrentFile);
 
         foreach (var param in header.param()) {
             string pName = param.paramName().GetText();
-            CactusType pType = FileTypeTable.GetFromCtx(param.type());
+            CactusType pType = CurrentScope.GetType(param.type());
             funcSymb.AddParameter(new VariableSymbol(pType, pName));
         }
 
@@ -230,7 +229,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     private void RegisterFileVarDcl(GP.FileVarDclContext ctx) {
         var varCtx = ctx.varDcl();
 
-        var varSymbols = SemanticUtil.GetVarSymbols(varCtx, FileTypeTable);
+        var varSymbols = SemanticUtil.GetVarSymbols(varCtx, _typeTable);
 
         foreach (VariableSymbol symb in varSymbols) {
             FileVariable variable = new FileVariable(symb, CurrentFile);
@@ -246,15 +245,15 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     }
 
 
-    private void RegisterStructFuncDcl(CactusStruct cactusStruct, GP.FuncDclContext ctx) {
+    private void RegisterMethodDcl(CactusStruct cactusStruct, GP.FuncDclContext ctx) {
         var header = ctx.funcDclHeader();
         string funcName = header.funcName().GetText();
-        CactusType returnType = FileTypeTable.GetFromCtx(header.returnType().type());
+        CactusType returnType = _typeTable.GetFromCtx(header.returnType().type());
         FunctionSymbol funcSymb = new FunctionSymbol(returnType, funcName, CurrentFile);
 
         foreach (var param in header.param()) {
             string pName = param.paramName().GetText();
-            CactusType pType = FileTypeTable.GetFromCtx(param.type());
+            CactusType pType = _typeTable.GetFromCtx(param.type());
             funcSymb.AddParameter(new VariableSymbol(pType, pName));
         }
 
@@ -262,9 +261,9 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         cactusStruct.Methods.AddFunction(structFunc);
     }
 
-    private void RegisterStructFieldDcl(CactusStruct cactusStruct, GP.FieldDclContext ctx) {
+    private void RegisterFieldDcl(CactusStruct cactusStruct, GP.FieldDclContext ctx) {
         List<VariableSymbol> varSymbols = new List<VariableSymbol>();
-        CactusType type = FileTypeTable.GetFromCtx(ctx.type());
+        CactusType type = _typeTable.GetFromCtx(ctx.type());
         foreach (var varName in ctx.varName()) {
             varSymbols.Add(new VariableSymbol(type, varName.GetText()));
         }
@@ -288,12 +287,12 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
             //Structs function bodies
             else if (statement.structDcl() != null) {
                 var structDcl = statement.structDcl();
-                CactusStruct structType = FileTypeTable.GetStructFromTokens(structDcl);
+                CactusStruct structType = _typeTable.GetStructFromTokens(structDcl);
                 Debug.LogLine($"\n---@Struct {structType.Name} ENTERED");
 
                 //Loop through the functions of the struct
                 var structFuncs = structDcl.structBody().funcDcl();
-                _fileScope.StepInStructFunc(structType);
+                _fileScope.StepInMethod(structType);
 
                 foreach (var funcDclCtx in structFuncs) {
                     ProcessFunctionBody(funcDclCtx);
@@ -309,7 +308,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     private void ProcessFunctionBody(GP.FuncDclContext ctx) {
         CactusFunction? func =
             CurrentScope.GetMatchingFunction(
-                SemanticUtil.GetSignatureFromDclCtx(ctx.funcDclHeader(), FileTypeTable)
+                SemanticUtil.GetSignatureFromDclCtx(ctx.funcDclHeader(), _typeTable)
             );
 
         //Should be always non-null
@@ -340,7 +339,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
             var exprCtx = ctx.funcLamdBody().expression();
             var lamdbaExpr = EvaluateExpression(exprCtx);
 
-            if (func.ReturnType.Equals(NumberType.VOID)) {
+            if (func.ReturnType.Equals(PrimitiveType.VOID)) {
                 _currentBlock.AddStatement(new ExpressionStatement(_currentBlock, lamdbaExpr));
             }
             else {
@@ -362,7 +361,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     }
 
     private void FillVarDclStatement(GP.VarDclContext ctx, VarDclStatement varDclStatement) {
-        CactusType dclType = FileTypeTable.GetFromCtx(ctx.type());
+        CactusType dclType = _typeTable.GetFromCtx(ctx.type());
 
         foreach (var dclBody in ctx.varDclBody()) {
             var varSymbol = new VariableSymbol(dclType, dclBody.varName().GetText());
@@ -404,7 +403,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     #region Statement Handling
 
     private ExpressionFactory CreateFactory(GP.ExpressionContext node) =>
-        new( CurrentFile, this, _fileScope.CurrentScope, node);
+        new(CurrentFile, this, _fileScope.CurrentScope, node);
 
 
     public override StatusCode VisitStatement(GP.StatementContext ctx) {
@@ -466,7 +465,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
             ifCondExprCtx,
             whenErrExpr: DEFAULT,
             otherErrHandling: result => {
-                if (result.GetResultType() != NumberType.BOOL) {
+                if (result.GetResultType() != IntegerType.BOOL) {
                     ErrorHandler.ErrorInExpression(CactusError.CONDITION_ERROR, ctx.ifCond(), result.GetResultType());
                 }
             });
@@ -494,8 +493,9 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
                 ctx.ifCond().expression(),
                 whenErrExpr: DEFAULT,
                 otherErrHandling: result => {
-                    if (result.GetResultType() != NumberType.BOOL) {
-                        ErrorHandler.ErrorInExpression(CactusError.CONDITION_ERROR, ctx.ifCond(), result.GetResultType());
+                    if (result.GetResultType() != IntegerType.BOOL) {
+                        ErrorHandler.ErrorInExpression(CactusError.CONDITION_ERROR, ctx.ifCond(),
+                            result.GetResultType());
                     }
                 });
         }
@@ -521,7 +521,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
             loopCondExprCtx,
             whenErrExpr: DEFAULT,
             otherErrHandling: result => {
-                if (result.GetResultType() != NumberType.BOOL) {
+                if (result.GetResultType() != IntegerType.BOOL) {
                     ErrorHandler.ErrorInExpression(CactusError.CONDITION_ERROR, ctx.loopCond(), result.GetResultType());
                 }
             });
@@ -547,7 +547,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
             loopCondExprCtx,
             whenErrExpr: DEFAULT,
             otherErrHandling: result => {
-                if (result.GetResultType() != NumberType.BOOL) {
+                if (result.GetResultType() != IntegerType.BOOL) {
                     ErrorHandler.ErrorInExpression(CactusError.CONDITION_ERROR, ctx.loopCond(), result.GetResultType());
                 }
             });
@@ -596,5 +596,28 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         }
 
         return result;
+    }
+
+
+    private FuncCandidate GetSignatureFromDclCtx(GP.FuncDclHeaderContext ctx) {
+        string funcName = ctx.funcName().GetText();
+        List<CactusType> paramTypes = new();
+        foreach (var param in ctx.param())
+            paramTypes.Add(CurrentScope.GetType(param.type()));
+
+        var returnType = CurrentScope.GetType(ctx.returnType().type());
+
+        return new FuncCandidate(funcName, paramTypes, returnType);
+    }
+
+
+    private List<VariableSymbol> GetVarSymbols(GrammarParser.VarDclContext varCtx) {
+        List<VariableSymbol> varSymbols = new List<VariableSymbol>();
+        CactusType type = CurrentScope.GetType(varCtx.type());
+        foreach (var varBody in varCtx.varDclBody()) {
+            varSymbols.Add(new VariableSymbol(type, varBody.varName().GetText()));
+        }
+
+        return varSymbols;
     }
 }

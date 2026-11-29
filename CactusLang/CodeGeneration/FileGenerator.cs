@@ -3,7 +3,6 @@ using CactusLang.Model;
 using CactusLang.Model.CodeStructure;
 using CactusLang.Model.CodeStructure.Entities.IncludedFiles;
 using CactusLang.Model.CodeStructure.Entities.Structs;
-using CactusLang.Model.CodeStructure.FileContent;
 using CactusLang.Model.CodeStructure.Statements;
 using CactusLang.Model.CodeStructure.Statements.ControlFlow;
 using CactusLang.Model.Visitors;
@@ -12,7 +11,7 @@ using CactusLang.Util;
 
 namespace CactusLang.CodeGeneration;
 
-public class CactusFileGenerator : CodeModelVisitor<int> {
+public class FileGenerator : CodeModelVisitor<int> {
     public struct State {
     }
 
@@ -20,7 +19,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
 
     public const string C_INCLUDE = "#include ";
 
-    private GroveGenerator _groveGenerator;
+    private readonly GroveGenerator _groveGenerator;
 
     private State _state;
     public State GenState => _state;
@@ -37,6 +36,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
     private string _outDirectory;
 
     private NameResolver _resolver;
+    private readonly StructTable _table;
 
     #region Sourcefiles
 
@@ -45,7 +45,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
 
     #endregion
 
-    public CactusFileGenerator(GroveGenerator groveGenerator, CactusFile cactusFile, string outputFileName) :
+    public FileGenerator(GroveGenerator groveGenerator, CactusFile cactusFile, string outputFileName, StructTable table) :
         base(1, 0) {
         _state = new();
         _cactusFile = cactusFile;
@@ -65,6 +65,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
         _resolver = new(cactusFile);
 
         _groveGenerator = groveGenerator;
+        _table = table;
     }
 
     public void GenerateCode() {
@@ -138,7 +139,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
     #region FileScopeHeader
 
     protected override int VisitFileFunction(FileFunction fileFunction) {
-        string header = _resolver.GetFileFunctionHeader(fileFunction);
+        string header = _resolver.GetFunctionHeader(fileFunction);
         Header.AddLineTop(header + ";");
 
         Source.AddLine(header + " {");
@@ -154,7 +155,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
 
     #region Struct
 
-    protected override int VisitFileStruct(CactusStruct cactusStruct) {
+    protected override int VisitCactusStruct(CactusStruct cactusStruct) {
         Header.AddLineTop($"typedef struct {{");
 
         //Switch the order around, so we can close the struct, then declare the functions
@@ -167,7 +168,7 @@ public class CactusFileGenerator : CodeModelVisitor<int> {
         Header.AddLineBot();
         Header.AddLineBot();
 
-        Header.AddLineTop($"}} {_resolver.GetMemberHolderName(cactusStruct)};");
+        Header.AddLineTop($"}} {_resolver.GetEntityName(cactusStruct)};");
 
         foreach (var func in cactusStruct.Methods.GetFunctions())
             VisitStructMethod(func);

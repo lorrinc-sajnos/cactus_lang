@@ -501,25 +501,25 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitPrimaryExp([NotNull] GrammarParser.PrimaryExpContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.objFuncCall"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.methodCall"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterObjFuncCall([NotNull] GrammarParser.ObjFuncCallContext context);
+	void EnterMethodCall([NotNull] GrammarParser.MethodCallContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.objFuncCall"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.methodCall"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitObjFuncCall([NotNull] GrammarParser.ObjFuncCallContext context);
+	void ExitMethodCall([NotNull] GrammarParser.MethodCallContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.objFieldRef"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterObjFieldRef([NotNull] GrammarParser.ObjFieldRefContext context);
+	void EnterFieldRef([NotNull] GrammarParser.FieldRefContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.objFieldRef"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitObjFieldRef([NotNull] GrammarParser.ObjFieldRefContext context);
+	void ExitFieldRef([NotNull] GrammarParser.FieldRefContext context);
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.primaryExpVal"/>.
 	/// </summary>
@@ -540,16 +540,6 @@ public interface IGrammarListener : IParseTreeListener {
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	void ExitAccOp([NotNull] GrammarParser.AccOpContext context);
-	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	void EnterFieldRef([NotNull] GrammarParser.FieldRefContext context);
-	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.fieldRef"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	void ExitFieldRef([NotNull] GrammarParser.FieldRefContext context);
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.parenthsExp"/>.
 	/// </summary>

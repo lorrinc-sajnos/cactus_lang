@@ -13,7 +13,7 @@ public class PointerType : CactusType {
         _pointsTo = pointsTo;
     }
 
-    public override int Size => NumberType.I64.Size;
+    public override int Size => IntegerType.I64.Size;
     public override string Name => $"{_pointsTo.Name}*";
 
     public static CactusType CreatePointer(CactusType pointsTo, int level) {
@@ -26,11 +26,6 @@ public class PointerType : CactusType {
             previous = (PointerType)previous.GetPointer();
         }
         return previous;
-    }
-
-    public override bool CanImplicitCastInto(CactusType other) {
-        //TODO
-        return false;
     }
 
     public override bool Equals(object? obj) {

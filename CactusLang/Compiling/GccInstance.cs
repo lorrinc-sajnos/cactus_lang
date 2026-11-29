@@ -26,8 +26,6 @@ public class GccInstance(CactusGrove grove, string outputFileName, List<CFile> c
 		foreach (var cFile in cFiles)
 			args.Add($"\"{cFile.Filepath}\"");
 		
-		
-		
 		//Include the CCTS STD library
 		args.Add($"-I \"{C_STD_FOLDER}\"");
 		

@@ -15,7 +15,7 @@ public class FunctionSymbol(CactusType retType, string name, CactusFile owner) {
 
 	public List<VariableSymbol> GetParameters() => Parameters.Values.ToList();
 
-	public FuncSignature GetSignature() => new(Name, Parameters.Values.ToList(), ReturnType);
+	public FunctionSignature GetSignature() => new(Name, Parameters.Values.ToList(), ReturnType);
 
 
 	public bool ExactSignatureMatch(FuncCandidate signature) {

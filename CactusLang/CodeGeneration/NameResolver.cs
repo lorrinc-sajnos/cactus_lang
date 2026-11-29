@@ -1,11 +1,10 @@
 using CactusLang.Model;
 using CactusLang.Model.CodeStructure;
 using CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions;
-using CactusLang.Model.CodeStructure.FileContent;
-
 using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.CodeStructure.Statements;
+using CactusLang.Model.Operators.ObjectReferences;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
 using CactusLang.Model.Types.EntityTypes;
@@ -46,7 +45,7 @@ public class NameResolver {
     public string GetFileAsHeaderGuard(CactusFile file) => GetFileIdAsHeaderGuard(file.ID);
 
 
-    public static string GetParamPostfix(CactusFunction func) {
+    public static string GetFunctionPostfix(CactusFunction func) {
         var parameters = func.Symbol.GetParameters();
         if (parameters.Count <= 0) return "";
 
@@ -54,28 +53,17 @@ public class NameResolver {
     }
 
     public string GetFileFunc(FileFunction func) =>
-        GetFile(func.CactusFile) + Sanitize(func.Name) + GetParamPostfix(func);
+        GetFile(func.CactusFile) + Sanitize(func.Name) + GetFunctionPostfix(func);
 
     public string GetFileField(FileVariable variable) => GetFile(variable.CactusFile) + variable.Name;
-    
-    public string GetMemberField(CactusField variable) => GetMemberHolderPrefix(variable.Parent) + variable.Name;
-    private string GetStructFunc(StructMethod func) => func.Name + GetParamPostfix(func);
-
-    public string GetStructRefFunc(StructMethod func) =>
-        $"{GetBaseType(func.Parent.MemberType)}_ref__{GetStructFunc(func)}";
-
-    public string GetStructAccFunc(StructMethod func) =>
-        $"{GetBaseType(func.Parent.MemberType)}_acc__{GetStructFunc(func)}";
-
 
     public string GetFileRefFunc(IncludedFileRef fileRef, StructMethod func) =>
         $"{GetFile(fileRef.IncFile.CactusFile)}{GetFunc(func)}";
 
-
     public string GetBaseType(CactusType type) {
         switch (type) {
             case EntityType memType:
-                return GetMemberHolderName(memType.Parent);
+                return GetEntityName(memType.Entity);
             case PointerType pointerType:
                 return $"{GetBaseType(pointerType.PointsTo)}*";
             case PrimitiveType pType:
@@ -88,46 +76,26 @@ public class NameResolver {
 
     #region Struct
 
+    public string GetMemberField(CactusField variable) => GetEntityPrefix(variable.Parent) + variable.Name;
+    public string GetStructMethodDcl(StructMethod func) {
+        return GetBaseType(func.Parent.MemberType) + func.Name + GetFunctionPostfix(func);
+    }
+
+
     public string GetStructMethodHeader(StructMethod func) {
         string header = "";
 
         header += GetBaseType(func.ReturnType) + " ";
-        //In C, no local functions, so file function w/ custom name:
-        header += GetStructRefFunc(func);
-        //Introduce the "this" pointer as first variable
-        header += $"({GetBaseType(func.Parent.MemberType)}* this" + GetFuncDclParams_NO_OPEN(func);
+        //In C, no methods, so file function w/ custom name:
+        header += GetStructMethodDcl(func);
+        //Introduce the "this" pointer as first param
+        header += $"({GetBaseType(func.Parent.MemberType)}* this" +
+                  GetFuncDclParams_NO_OPEN(func);
 
         return header;
     }
 
-    public string GetStructAccFuncHeader(StructMethod func) {
-        string header = "";
-
-        header += GetBaseType(func.ReturnType) + " ";
-        //In C, no local functions, so file function w/ custom name:
-        header += GetStructAccFunc(func);
-        //Introduce the "thisVal" as first variable
-        header += $"({GetBaseType(func.Parent.MemberType)} thisVal{GetFuncDclParams_NO_OPEN(func)}";
-
-        return header;
-    }
-
-    public List<string> GetStructAccFuncBody(StructMethod func) {
-        List<string> body = new List<string>();
-
-        body.Add($"{GetBaseType(func.Parent.MemberType)}* this = &thisVal;");
-        body.Add($"return {GetStructRefFunc(func)}(this{GetFuncCallParams_NO_OPEN(func)};");
-
-        return body;
-    }
-
-    public string GetStructCID(CactusStruct cctsStruct) {
-        return "";
-
-    }
-    
-
-    public string GetFileFunctionHeader(FileFunction func) {
+    public string GetFunctionHeader(FileFunction func) {
         string header = "";
 
         header += GetBaseType(func.ReturnType) + " ";
@@ -136,7 +104,7 @@ public class NameResolver {
         return header;
     }
 
-    public string GetFuncDclParams_NO_OPEN(CactusFunction func) {
+    private string GetFuncDclParams_NO_OPEN(CactusFunction func) {
         string header = "";
         var parameters = func.Symbol.GetParameters();
         if (parameters.Count > 0) {
@@ -178,35 +146,31 @@ public class NameResolver {
 
     #endregion
 
-
     #region Methods
 
     public string GetFunc(CactusFunction mFunc) {
-        switch (mFunc) {
-            case FileFunction fileFunc:
-                return GetFileFunc(fileFunc);
-            case CactusMethod memFunc:
-                return GetMemberFunction(memFunc);
-            default:
-                return mFunc.Name;
-        }
+        return mFunc switch {
+            FileFunction fileFunc => GetFileFunc(fileFunc),
+            CactusMethod memFunc => GetMethod(memFunc),
+            _ => mFunc.Name
+        };
     }
 
-    public string GetMemberFunction(CactusMethod mFunc) =>
-        GetPrefix(mFunc.Parent) + Sanitize(mFunc.Name) + GetParamPostfix(mFunc);
+    public string GetMethod(CactusMethod mFunc) =>
+        GetPrefix(mFunc.Parent) + Sanitize(mFunc.Name) + GetFunctionPostfix(mFunc);
 
-    public string GetMemberHolderName(IEntity memHolder) => GetFileID(memHolder.ParentID) + GetPrefix(memHolder);
+    public string GetEntityName(IEntity entity) => GetFileID(entity.ParentID) + GetPrefix(entity);
 
-    public string GetPrefix(IEntity holder) {
-        switch (holder) {
+    public string GetPrefix(IEntity entity) {
+        switch (entity) {
             case CactusFile file:
                 return GetFile(file);
             default:
-                return GetMemberHolderPrefix(holder);
+                return GetEntityPrefix(entity);
         }
     }
 
-    public string GetMemberHolderPrefix(IEntity holder) => $"M{holder.Name}_";
+    private string GetEntityPrefix(IEntity holder) => $"M{holder.Name}_";
 
     #endregion
 

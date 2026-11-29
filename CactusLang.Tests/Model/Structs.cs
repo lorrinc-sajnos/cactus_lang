@@ -1,11 +1,12 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CactusLang.Tests.Model;
 
 [TestClass]
-public class Structs
-{
-    
+public class Structs {
+    private static string EOL = Environment.NewLine;
+
     [TestMethod]
     public void TestSimpleStruct() =>
         CctsAssert.CompileRunMatchStdout(new VirtualSourceFile(
@@ -16,9 +17,9 @@ public class Structs
                     
                     i32 num;
                 }
-                
+
                 void print(ch08* str) $$C=> printf("%s", str);
-                
+
                 i32 main() {
                     Foo foo;
                     foo:str = "Hello, world!";

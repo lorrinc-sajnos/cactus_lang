@@ -6,10 +6,14 @@ namespace CactusLang.Model.Operators;
 
 public class IntOperator(string format, Operator.OperatorLvl level) : Operator(format, level) {
     public override CactusType GetResultType(CactusType lhs, CactusType rhs) {
-        if(!lhs.IsInteger  || !rhs.IsInteger) 
+        if(lhs is not NumberType leftNum  || rhs is not NumberType rightNum) 
             return  ErrorType.ERROR;
-        var A = lhs as NumberType;
-        var B = rhs as NumberType;
-        return NumberType.GetCommonFitType(A, B);
+        if (leftNum.Kind != PrimitiveType.PrimType.Integer || rightNum.Kind != PrimitiveType.PrimType.Integer)
+            return ErrorType.ERROR;
+        
+        var common = NumberType.GetCommonFitType(leftNum, rightNum);
+        if (common is null) 
+            return  ErrorType.ERROR;
+        return common;
     }
 }

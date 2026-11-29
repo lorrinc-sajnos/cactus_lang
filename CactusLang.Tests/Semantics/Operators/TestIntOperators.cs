@@ -43,11 +43,12 @@ public class TestIntOperators
 	}
 	
 	public static void CompileRunIntOperator(
-		NumberType type_A, INT A, 
-		NumberType type_B, INT B, 
+		IntegerType type_A, INT A, 
+		IntegerType type_B, INT B, 
 		TestIntOperator oper) 
 	{
-		var resultType = oper.CactusOperator.GetResultType(type_A, type_B);
+		var resultType = oper.CactusOperator.GetResultType(type_A, type_B) as IntegerType;
+		if (resultType == null) { Assert.Fail("Not int");}
 
 		//AB
 		var resultAB = oper.Function.Invoke(A, B);
@@ -68,7 +69,7 @@ public class TestIntOperators
 
 		string cStrFormat = "%d";
 		if (resultType.Size > 4) {
-			cStrFormat = resultType.IsUnsigned ? "%lu" : "%ld";
+			cStrFormat = resultType.Kind == PrimitiveType.PrimType.Uint ? "%lu" : "%ld";
 		}
 		
 		CctsAssert.CompileRunMatchStdout(new VirtualSourceFile(
@@ -110,13 +111,13 @@ public class TestIntOperators
 		}
 		
 		
-		NumberType[] types = [
-			NumberType.I08, NumberType.U08, NumberType.I16, NumberType.U16, NumberType.U32, NumberType.I32, NumberType.I64
+		IntegerType[] types = [
+			IntegerType.I08, IntegerType.U08, IntegerType.I16, IntegerType.U16, IntegerType.U32, IntegerType.I32, IntegerType.I64
 		];
 		
 		
-		NumberType[] unsigned_types = [
-			NumberType.U08,  NumberType.U16, NumberType.U32,  NumberType.U64
+		IntegerType[] unsigned_types = [
+			IntegerType.U08,  IntegerType.U16, IntegerType.U32,  IntegerType.U64
 		];
 		
 		foreach (var op in TestIntOperator.IntOperators) {
