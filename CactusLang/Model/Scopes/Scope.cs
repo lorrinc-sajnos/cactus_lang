@@ -8,7 +8,7 @@ namespace CactusLang.Model.Scopes;
 public class Scope {
     private List<Scope> _children;
 
-    private OrderedDictionary<string, VariableSymbol> _variables;
+    private OrderedDictionary<string, FieldSymbol> _variables;
 
     protected Scope() : this(null) { }
 
@@ -28,7 +28,7 @@ public class Scope {
 
     public Scope Parent { get; private set; }
 
-    public virtual VariableSymbol? GetVariable(string id) {
+    public virtual FieldSymbol? GetVariable(string id) {
         if (_variables.ContainsKey(id))
             return _variables[id];
         if (Parent != null)
@@ -40,14 +40,14 @@ public class Scope {
     /// <summary>
     /// 
     /// </summary>
-    /// <param name="variable"></param>
+    /// <param name="field"></param>
     /// <returns>True, if a new variable was added.</returns>
-    public bool AddVariable(VariableSymbol variable) {
-        if (_variables.ContainsKey(variable.Name)) {
+    public bool AddVariable(FieldSymbol field) {
+        if (_variables.ContainsKey(field.Name)) {
             return false;
         }
 
-        _variables.Add(variable.Name, variable);
+        _variables.Add(field.Name, field);
         return true;
     }
 

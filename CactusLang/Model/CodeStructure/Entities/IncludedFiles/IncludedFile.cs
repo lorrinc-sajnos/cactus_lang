@@ -29,7 +29,7 @@ public class IncludedFile : IEntity {
     }
 
 
-    public CactusMethod? GetExactMethod(FunctionSymbol id) => CactusFile.GetExactMethod(id);
+    public CactusMethod? GetExactMethod(MethodSymbol id) => CactusFile.GetExactMethod(id);
 
     public bool ContainsExactMethod(FuncCandidate id) => CactusFile.ContainsExactMethod(id);
 
@@ -39,7 +39,7 @@ public class IncludedFile : IEntity {
 
     public bool ContainsMatchingMethod(FuncCandidate id) => CactusFile.ContainsMatchingMethod(id);
 
-    public FunctionSymbol? GetMatchingId(FuncCandidate signature) => CactusFile.GetMatchingId(signature);
+    public MethodSymbol? GetMatchingId(FuncCandidate signature) => CactusFile.GetMatchingId(signature);
     public List<CactusMethod> GetMethods() => CactusFile.GetMethods();
 
     public CactusField? GetField(string name) => CactusFile.GetField(name);

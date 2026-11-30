@@ -8,8 +8,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace CactusLang.Tests.Model.Symbols;
 
 [TestClass]
-[TestSubject(typeof(FunctionSymbol))]
-public class FunctionSymbolTest {
+[TestSubject(typeof(MethodSymbol))]
+public class MethodSymbolTest {
 
 	[TestMethod]
 	public void TestEquality() {

@@ -8,14 +8,14 @@ namespace CactusLang.Model.CodeStructure;
 public abstract class CactusFunction {
     protected readonly CodeBlock _codeBody;
     public CodeBlock CodeBody => _codeBody;
-    public FunctionSymbol Symbol { get; protected init; }
+    public MethodSymbol Symbol { get; protected init; }
     public TagContainer TagContainer { get; } = new();
     public CactusFile CactusFile { get; protected init; }
     public string Name => Symbol.Name;
     public CactusType ReturnType => Symbol.ReturnType;
     public FunctionSignature GetSignature => new(Symbol);
 
-    protected CactusFunction(CactusFile cactusFile, FunctionSymbol symbol) {
+    protected CactusFunction(CactusFile cactusFile, MethodSymbol symbol) {
         Symbol = symbol;
         _codeBody = new CodeBlock(this);
         CactusFile = cactusFile;

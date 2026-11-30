@@ -20,11 +20,11 @@ public static class SemanticUtil {
     }
     
     
-    public static List<VariableSymbol> GetVarSymbols(GrammarParser.VarDclContext varCtx, FileTypeTable fileTypeTable) {
-        List<VariableSymbol> varSymbols = new List<VariableSymbol>();
+    public static List<FieldSymbol> GetVarSymbols(GrammarParser.VarDclContext varCtx, FileTypeTable fileTypeTable) {
+        List<FieldSymbol> varSymbols = new List<FieldSymbol>();
         CactusType type = fileTypeTable.GetFromCtx(varCtx.type());
         foreach (var varBody in varCtx.varDclBody()) {
-            varSymbols.Add(new VariableSymbol(type, varBody.varName().GetText()));
+            varSymbols.Add(new FieldSymbol(type, varBody.varName().GetText()));
         }
 
         return varSymbols;

@@ -55,7 +55,7 @@ public class StructTable {
     }
     
     private HashSet<ulong> _fieldIds = new();
-    private OrderedDictionary<VariableSymbol, FieldMetadata> _fields = new();
+    private OrderedDictionary<FieldSymbol, FieldMetadata> _fields = new();
     private void AddField(CactusField f) {
         ulong id =  GetNewID(_fieldIds);
         

@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using CactusLang.Compiling;
 using CactusLang.Model.CodeStructure;
-using CactusLang.Model.Types;
+/*using CactusLang.Model.Types;
 
 namespace CactusLang.Model.Symbols;
 
@@ -92,3 +92,5 @@ public readonly struct FuncCandidate(string name, List<CactusType> parameters, C
     public List<CactusType> Params { get; } = parameters;
     public CactusType? ReturnType { get; } = retType;
 }
+
+//*/

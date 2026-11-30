@@ -352,7 +352,7 @@ public class FileGenerator : CodeModelVisitor<int> {
         var dclBodies = varDclStatement.GetBodies();
         UtilFunc.SeparatedForEach(dclBodies,
             (body) => {
-                result += body.Variable.CName;
+                result += body.Field.CName;
                 if (body.HasValue) {
                     string varVal = ExpressionCodeFactory.Manufacture(_resolver, body.Value!);
                     result += $" = {varVal}";

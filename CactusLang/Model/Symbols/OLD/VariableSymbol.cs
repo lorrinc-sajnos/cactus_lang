@@ -1,6 +1,6 @@
 using CactusLang.Model.Types;
 using CactusLang.Tags;
-
+/*
 namespace CactusLang.Model.Symbols;
 
 public class VariableSymbol(CactusType type, string name) {
@@ -12,4 +12,4 @@ public class VariableSymbol(CactusType type, string name) {
     public VariableSymbol(VariableSymbol copy) : this(copy.Type, copy.Name) { }
 
     public string CName => Name;
-}
+}*/

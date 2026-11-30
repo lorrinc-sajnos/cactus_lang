@@ -3,9 +3,9 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure;
 
-public abstract class CactusVariable(VariableSymbol symbol) {
+public abstract class CactusVariable(FieldSymbol symbol) {
     public string Name => symbol.Name;
-    public VariableSymbol Symbol => symbol;
+    public FieldSymbol Symbol => symbol;
     public CactusType Type => symbol.Type;
     
     //public abstract string CName { get; }

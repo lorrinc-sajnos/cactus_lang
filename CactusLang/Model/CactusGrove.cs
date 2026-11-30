@@ -15,7 +15,7 @@ public class CactusGrove {
     public string RootFilePath { get; }
 
 
-    private readonly FunctionSymbol _entryPointSymbol;
+    private readonly MethodSymbol _entryPointSymbol;
 
 
     public string SrcOutputFolder { get; }
@@ -35,7 +35,7 @@ public class CactusGrove {
         RootFile = CactusFile.CreateAndAddFile(this, rootFile);
 
         //Default entrypoint: function called main, with 0 args, returning an integer.
-        _entryPointSymbol = new FunctionSymbol(IntegerType.I32, "main", RootFile);
+        _entryPointSymbol = new MethodSymbol(IntegerType.I32, "main", RootFile);
 
         SrcOutputFolder = RootFolder;
         OutputFilePath = DefaultOutputName(rootFile.Path);

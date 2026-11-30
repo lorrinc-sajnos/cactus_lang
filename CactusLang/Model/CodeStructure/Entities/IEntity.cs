@@ -12,7 +12,7 @@ public interface IEntity : IFieldHolder<CactusField> {
     public CactusType MemberType { get; }
     
     
-    public CactusMethod? GetExactMethod(FunctionSymbol id);
+    public CactusMethod? GetExactMethod(MethodSymbol id);
     public bool ContainsExactMethod(FuncCandidate id);
 
     public CactusMethod? GetExactMethod(FuncCandidate sign);
@@ -20,7 +20,7 @@ public interface IEntity : IFieldHolder<CactusField> {
     public CactusMethod? GetMatchingMethod(FuncCandidate id);
 
     public bool ContainsMatchingMethod(FuncCandidate id);
-    public FunctionSymbol? GetMatchingId(FuncCandidate signature);
+    public MethodSymbol? GetMatchingId(FuncCandidate signature);
 
     public List<CactusMethod> GetMethods();
 }

@@ -28,7 +28,7 @@ public class CactusStruct : IEntity {
     #region IEntity Members
 
     public CactusType MemberType => StructType;
-    public CactusMethod? GetExactMethod(FunctionSymbol id) => Methods.GetExactFunction(id);
+    public CactusMethod? GetExactMethod(MethodSymbol id) => Methods.GetExactFunction(id);
 
     public bool ContainsExactMethod(FuncCandidate id) => Methods.ContainsExactFunction(id);
 
@@ -37,7 +37,7 @@ public class CactusStruct : IEntity {
 
     public bool ContainsMatchingMethod(FuncCandidate id) => Methods.ContainsMatchingFunction(id);
 
-    public FunctionSymbol? GetMatchingId(FuncCandidate signature) => Methods.GetMatchingId(signature);
+    public MethodSymbol? GetMatchingId(FuncCandidate signature) => Methods.GetMatchingId(signature);
 
     public List<CactusMethod> GetMethods() => Methods.GetFunctions().ConvertAll(CactusMethod (f) => f);
 

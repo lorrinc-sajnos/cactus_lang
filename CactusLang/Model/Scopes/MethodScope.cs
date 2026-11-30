@@ -9,11 +9,11 @@ namespace CactusLang.Model.Scopes;
 
 public class MethodScope : Scope {
     private readonly IEntity _mHolder;
-    private VariableSymbol _thisPtr;
+    private FieldSymbol _thisPtr;
 
     public MethodScope(CactusStruct mHolder) {
         _mHolder = mHolder;
-        _thisPtr = new VariableSymbol(_mHolder.MemberType.GetPointer(), "this");
+        _thisPtr = new FieldSymbol(_mHolder.MemberType.GetPointer(), "this");
 
         InitVariables();
     }

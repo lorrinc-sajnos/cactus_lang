@@ -5,9 +5,9 @@ using CactusLang.Model.Symbols;
 namespace CactusLang.Model.Stores;
 
 public class FunctionStore<TFunc>  where TFunc : CactusFunction {
-    private readonly OrderedDictionary<FunctionSymbol, TFunc> _functions = new();
+    private readonly OrderedDictionary<MethodSymbol, TFunc> _functions = new();
 
-    public TFunc? GetExactFunction(FunctionSymbol id) {
+    public TFunc? GetExactFunction(MethodSymbol id) {
         if (!_functions.ContainsKey(id)) {
             //throw new Exception($"Function {id} does not exist.");
 
@@ -28,14 +28,14 @@ public class FunctionStore<TFunc>  where TFunc : CactusFunction {
     public TFunc? GetExactFunction(FuncCandidate sign) {
         var matches = _functions.Keys.Where(f => f.ExactSignatureMatch(sign)
         );
-        var functionSymbols = matches as FunctionSymbol[] ?? matches.ToArray();
+        var functionSymbols = matches as MethodSymbol[] ?? matches.ToArray();
         if (functionSymbols.Count() != 1) return null;
         return _functions[functionSymbols.First()];
     }
 
 
     public TFunc? GetMatchingFunction(FuncCandidate id) {
-        FunctionSymbol? guessedId = GetMatchingId(id);
+        MethodSymbol? guessedId = GetMatchingId(id);
 
         if (guessedId == null)
             return null;
@@ -46,15 +46,15 @@ public class FunctionStore<TFunc>  where TFunc : CactusFunction {
     public bool ContainsMatchingFunction(FuncCandidate id) {
         if (ContainsExactFunction(id)) return true;
 
-        FunctionSymbol? guessedId = GetMatchingId(id);
+        MethodSymbol? guessedId = GetMatchingId(id);
         return guessedId != null;
     }
 
-    public FunctionSymbol? GetMatchingId(FuncCandidate signature) {
+    public MethodSymbol? GetMatchingId(FuncCandidate signature) {
         //Check for ones with same name and parameter count
         var matchingFunctions =
             _functions.Keys
-                .Where(f => f.Name.Equals(signature.Name) && f.Parameters.Count == signature.Params.Count)
+                .Where(f => f.Name.Equals(signature.Name) && f.Params.Count == signature.Params.Count)
                 .ToList();
 
         if (!matchingFunctions.Any())

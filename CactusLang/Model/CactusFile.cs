@@ -54,7 +54,7 @@ public class CactusFile : IEntity {
     
     #region MemberHolder Interface
 
-    public CactusMethod? GetExactMethod(FunctionSymbol id) => Functions.GetExactFunction(id);
+    public CactusMethod? GetExactMethod(MethodSymbol id) => Functions.GetExactFunction(id);
 
     public bool ContainsExactMethod(FuncCandidate id) => Functions.ContainsExactFunction(id);
 
@@ -64,7 +64,7 @@ public class CactusFile : IEntity {
 
     public bool ContainsMatchingMethod(FuncCandidate id) => Functions.ContainsMatchingFunction(id);
 
-    public FunctionSymbol? GetMatchingId(FuncCandidate signature) => Functions.GetMatchingId(signature);
+    public MethodSymbol? GetMatchingId(FuncCandidate signature) => Functions.GetMatchingId(signature);
 
     public List<CactusMethod> GetMethods() => Functions.GetFunctions().ConvertAll(CactusMethod (x) =>x);
     public CactusField? GetField(string name) => Fields.GetField(name);

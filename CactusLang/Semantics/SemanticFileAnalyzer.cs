@@ -206,12 +206,12 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         var header = ctx.funcDclHeader();
         string funcName = header.funcName().GetText();
         CactusType returnType = CurrentScope.GetType(header.returnType().type());
-        FunctionSymbol funcSymb = new FunctionSymbol(returnType, funcName, CurrentFile);
+        MethodSymbol funcSymb = new MethodSymbol(returnType, funcName, CurrentFile);
 
         foreach (var param in header.param()) {
             string pName = param.paramName().GetText();
             CactusType pType = CurrentScope.GetType(param.type());
-            funcSymb.AddParameter(new VariableSymbol(pType, pName));
+            funcSymb.AddParameter(new FieldSymbol(pType, pName));
         }
 
         FileFunction fileFunc = new FileFunction(funcSymb, CurrentFile);
@@ -231,7 +231,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
 
         var varSymbols = SemanticUtil.GetVarSymbols(varCtx, _typeTable);
 
-        foreach (VariableSymbol symb in varSymbols) {
+        foreach (FieldSymbol symb in varSymbols) {
             FileVariable variable = new FileVariable(symb, CurrentFile);
 
             var result = _fileScope.AddVariable(symb);
@@ -249,12 +249,12 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         var header = ctx.funcDclHeader();
         string funcName = header.funcName().GetText();
         CactusType returnType = _typeTable.GetFromCtx(header.returnType().type());
-        FunctionSymbol funcSymb = new FunctionSymbol(returnType, funcName, CurrentFile);
+        MethodSymbol funcSymb = new MethodSymbol(returnType, funcName, CurrentFile);
 
         foreach (var param in header.param()) {
             string pName = param.paramName().GetText();
             CactusType pType = _typeTable.GetFromCtx(param.type());
-            funcSymb.AddParameter(new VariableSymbol(pType, pName));
+            funcSymb.AddParameter(new FieldSymbol(pType, pName));
         }
 
         StructMethod structFunc = new StructMethod(CurrentFile, funcSymb, cactusStruct);
@@ -262,13 +262,13 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     }
 
     private void RegisterFieldDcl(CactusStruct cactusStruct, GP.FieldDclContext ctx) {
-        List<VariableSymbol> varSymbols = new List<VariableSymbol>();
+        List<FieldSymbol> varSymbols = new List<FieldSymbol>();
         CactusType type = _typeTable.GetFromCtx(ctx.type());
         foreach (var varName in ctx.varName()) {
-            varSymbols.Add(new VariableSymbol(type, varName.GetText()));
+            varSymbols.Add(new FieldSymbol(type, varName.GetText()));
         }
 
-        foreach (VariableSymbol symb in varSymbols) {
+        foreach (FieldSymbol symb in varSymbols) {
             cactusStruct.Fields.AddField(new StructField(symb, cactusStruct));
             Debug.LogLine($"\tAdded: {symb.Type.Name}   {symb.Name}");
         }
@@ -364,7 +364,7 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
         CactusType dclType = _typeTable.GetFromCtx(ctx.type());
 
         foreach (var dclBody in ctx.varDclBody()) {
-            var varSymbol = new VariableSymbol(dclType, dclBody.varName().GetText());
+            var varSymbol = new FieldSymbol(dclType, dclBody.varName().GetText());
 
             //Typecheck:
             if (dclBody.expression() != null) {
@@ -611,11 +611,11 @@ public class SemanticFileAnalyzer : GrammarBaseVisitor<SemanticFileAnalyzer.Stat
     }
 
 
-    private List<VariableSymbol> GetVarSymbols(GrammarParser.VarDclContext varCtx) {
-        List<VariableSymbol> varSymbols = new List<VariableSymbol>();
+    private List<FieldSymbol> GetVarSymbols(GrammarParser.VarDclContext varCtx) {
+        List<FieldSymbol> varSymbols = new List<FieldSymbol>();
         CactusType type = CurrentScope.GetType(varCtx.type());
         foreach (var varBody in varCtx.varDclBody()) {
-            varSymbols.Add(new VariableSymbol(type, varBody.varName().GetText()));
+            varSymbols.Add(new FieldSymbol(type, varBody.varName().GetText()));
         }
 
         return varSymbols;
