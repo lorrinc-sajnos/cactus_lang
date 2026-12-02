@@ -25,9 +25,6 @@ public class MethodScope : Scope {
     }
 
     public override CactusMethod? GetMatchingFunction(FuncCandidate signature) {
-        if (_mHolder.ContainsMatchingMethod(signature))
-            return _mHolder.GetMatchingMethod(signature);
-
-        return base.GetMatchingFunction(signature);
+        return _mHolder.ContainsMatchingMethod(signature) ? _mHolder.GetMatchingMethod(signature) : base.GetMatchingFunction(signature);
     }
 }

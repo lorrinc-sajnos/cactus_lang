@@ -3,13 +3,12 @@ using CactusLang.Util;
 namespace CactusLang.Model.Types.Abstract;
 
 public class ErrorType : CactusType {
+    private ErrorType() { }
     public override string Name => "error";
     public override int Size => 0;
-
     public override bool IsAbstract => true;
-
-    private ErrorType() { }
-    public static readonly ErrorType ERROR = new();
-
+    public static ErrorType ERROR { get; } = new();
     public override CactusType GetPointer() => ERROR;
+    
+    public override bool CanImplicitCast(CactusType target) => false;
 }

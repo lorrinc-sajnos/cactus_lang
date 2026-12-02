@@ -6,7 +6,7 @@ namespace CactusLang.Model.Operators;
 
 public class AssignmentOperator(string format) : Operator(format, OperatorLvl.Assignment) {
     public override CactusType GetResultType(CactusType lhs, CactusType rhs) {
-        if (rhs.CanBeUsedAs(lhs))
+        if (lhs.AcceptVarOfThisType(rhs))
             return PrimitiveType.VOID;
         
         return ErrorType.ERROR;

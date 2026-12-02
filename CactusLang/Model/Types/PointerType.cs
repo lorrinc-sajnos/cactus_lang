@@ -4,17 +4,20 @@ using CactusLang.Model.Types.PrimitiveTypes;
 namespace CactusLang.Model.Types;
 
 public class PointerType : CactusType {
-    private readonly CactusType _pointsTo;
-    
-    public CactusType PointsTo => _pointsTo;
-    
-    
+    public CactusType PointsTo { get; }
+
     internal PointerType(CactusType pointsTo) {
-        _pointsTo = pointsTo;
+        PointsTo = pointsTo;
     }
 
-    public override int Size => IntegerType.I64.Size;
-    public override string Name => $"{_pointsTo.Name}*";
+    public override int Size => IntegerType.U64.Size;
+    public override bool CanImplicitCast(CactusType target) =>
+        target switch {
+            PointerType ptrType => PointsTo.CanImplicitCast(ptrType.PointsTo),
+            _ => false
+        };
+
+    public override string Name => $"{PointsTo.Name}*";
 
     public static CactusType CreatePointer(CactusType pointsTo, int level) {
         if (pointsTo is ErrorType)
@@ -36,7 +39,5 @@ public class PointerType : CactusType {
         return false;
     }
 
-    public override int GetHashCode() {
-        return _pointsTo.GetHashCode();
-    }
+    public override int GetHashCode() => PointsTo.GetHashCode();
 }

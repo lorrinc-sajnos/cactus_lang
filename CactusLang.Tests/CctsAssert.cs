@@ -32,7 +32,7 @@ public static class CctsAssert {
 	
 
 	public static void AssertTypeCompatibility(CactusType expected, CactusType actual) {
-		Assert.IsTrue(actual.CanBeUsedAs(expected));
+		Assert.IsTrue(actual.AcceptVarOfThisType(expected));
 	}
     
 	public static void CompileRunMatchStdout(VirtualSourceFile vFile, string expectedStdout) {

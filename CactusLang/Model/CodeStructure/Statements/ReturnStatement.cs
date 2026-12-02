@@ -4,12 +4,8 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure.Statements;
 
-public class ReturnStatement : Statement {
-    public Expression Expression { get; }
+public class ReturnStatement(CodeBlock codeBlock, Expression expression) : Statement(codeBlock) {
+    public Expression Expression { get; } = expression;
 
     public CactusType ReturnType => Expression.GetResultType();
-
-    public ReturnStatement(CodeBlock codeBlock, Expression expression) : base(codeBlock) {
-        Expression = expression;
-    }
 }

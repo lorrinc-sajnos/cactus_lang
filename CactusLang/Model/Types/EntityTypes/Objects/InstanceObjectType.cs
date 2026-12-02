@@ -11,6 +11,9 @@ public class InstanceObjectType : EntityType, IObject  {
     public CactusStruct Instance { get; }
     
     public override int Size { get; }
+    public override bool CanImplicitCast(CactusType target) {
+        throw new NotImplementedException();
+    }
 
     public override string Name => $"object[{Instance.Name}]";
     public bool CanObject(object anotherObject) {

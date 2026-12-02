@@ -8,6 +8,5 @@ public class IncFileType(IncludedFile file) : EntityType(file) {
     public override int Size => 0;
 
     public override bool IsAbstract => true;
-
-
+    public override bool CanImplicitCast(CactusType target) => false;
 }

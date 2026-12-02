@@ -23,13 +23,11 @@ public abstract class CactusType : IHaveName {
 
     public virtual CactusType GetPointer() => new PointerType(this);
 
-    public virtual bool CanBeUsedAs(CactusType superiorType) => Equals(superiorType); // || CanImplicitCastInto(superiorType);
 
     //public abstract bool CanImplicitCastInto(CactusType superiorType);
     public override string ToString() => Name;
-
-    //public abstract string CName { get; }
-
+    
+    public virtual bool AcceptVarOfThisType(CactusType anotherType) => Equals(anotherType) || anotherType.CanImplicitCast(this);
     /// <summary>
     /// Check, if two types can match each other. If they can, it returns this common type. 
     /// </summary>
@@ -37,7 +35,7 @@ public abstract class CactusType : IHaveName {
     /// <param name="right"></param>
     /// <returns>The common type ifi it exits, ErrorType.ERROR otherwise.</returns>
     public static CactusType Match(CactusType? left, CactusType? right) {
-        if (left is null || right is null) return ErrorType.ERROR;
+        if (left is null or ErrorType|| right is null or ErrorType) return ErrorType.ERROR;
         
         if (left.Equals(right) || left.Equals(right.ImplicitCast(left))) return left;
 
@@ -53,5 +51,10 @@ public abstract class CactusType : IHaveName {
     /// <returns></returns>
     public CactusType ImplicitCast(CactusType target) => CanImplicitCast(target) ? target : ErrorType.ERROR;
     
+    /// <summary>
+    /// Results true, if the current type can be implicitly cast into the target type.
+    /// </summary>
+    /// <param name="target"></param>
+    /// <returns></returns>
     public abstract bool CanImplicitCast(CactusType target);
 }

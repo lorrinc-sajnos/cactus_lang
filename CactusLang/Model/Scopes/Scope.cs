@@ -56,10 +56,9 @@ public class Scope {
     /// Gets the function that matches the candidate
     /// </summary>
     /// <param name="signature"></param>
+    /// <param name="cand"></param>
     /// <returns></returns>
-    public virtual CactusMethod? GetMatchingFunction(FuncCandidate cand) {
-        return Parent.GetMatchingFunction(cand);
-    }
+    public virtual CactusMethod? GetMatchingFunction(FuncCandidate cand) => Parent.GetMatchingFunction(cand);
 
     public virtual int GetScopeDepth() {
         return Parent.GetScopeDepth() + 1;

@@ -81,10 +81,12 @@ public class ExpressionFactory {
 
     private Expression HandleAssignment(GP.ExpressionContext ctx, Expression leftExp, Operator nodeOperator,
         Expression rightExp) {
-        if (!rightExp.GetResultType().CanBeUsedAs(leftExp.GetResultType())) {
+        CactusType leftType = leftExp.GetResultType(), rightType = rightExp.GetResultType();
+        
+        if (!leftType.AcceptVarOfThisType(rightType)) {
             return _errorHandler.ErrorInExpression(
-                CactusError.TYPE_MISMATCH, ctx, rightExp.GetResultType(),
-                leftExp.GetResultType()
+                CactusError.TYPE_MISMATCH, ctx, rightType,
+                leftType
             );
         }
         

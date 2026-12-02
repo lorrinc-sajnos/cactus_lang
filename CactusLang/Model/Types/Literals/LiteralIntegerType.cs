@@ -27,14 +27,14 @@ public class LiteralIntegerType : IntegerType {
         _canBeUsedAs = IntegerParser.GetLiteralTypes(value);
     }
 
-    public new bool CanBeUsedAs(CactusType superiorType) {
-        if (superiorType is not LiteralIntegerType intType) return false;
-        
-        return intType.LowerBound <= Value && Value <= intType.UpperBound;
-    }
+    public override bool CanImplicitCast(CactusType target) =>
+        target switch {
+            IntegerType intTarget =>
+                intTarget.LowerBound <= Value
+                && intTarget.UpperBound >= Value,
+            FloatType => true,
+            _ => false
+        };
     
-    //Maybe slow but it runs
-    public override bool CanImplicitCastInto(NumberType numberType) {
-        return _canBeUsedAs.Any(possibleType => possibleType.CanBeUsedAs(numberType));
-    }
+
 }

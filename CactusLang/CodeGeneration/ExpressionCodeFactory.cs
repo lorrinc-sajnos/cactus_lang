@@ -51,7 +51,6 @@ public class ExpressionCodeFactory(NameResolver resolver, Expression expression,
 
     protected override string VisitVarRefExpression(FieldReference fieldReference) => fieldReference.VarName;
 
-
     protected override string VisitFuncCallExpression(FuncCallExp funcCall) {
         string call = resolver.GetMethodName(funcCall.Method.Symbol) + '(';
 

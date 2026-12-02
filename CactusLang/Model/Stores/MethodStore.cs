@@ -58,7 +58,7 @@ public class MethodStore {
                 .Where(f => f.Name.Equals(signature.Name) && f.Params.Count == signature.Params.Count)
                 .ToList();
 
-        if (!matchingFunctions.Any())
+        if (matchingFunctions.Count == 0)
             return null;
 
         foreach (var possibleFunc in matchingFunctions) {

@@ -25,9 +25,9 @@ public class IncludedFile : IEntity {
         public IncludedFile Parent { get; } = parent;
         public override string Name => Parent.Name;
 
-        public override int Size => throw new NotImplementedException();
+        public override int Size => -100;
         public override bool IsAbstract => true;
-
+        public override bool CanImplicitCast(CactusType target) => false;
     }
 
 
