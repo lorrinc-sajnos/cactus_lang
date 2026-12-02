@@ -10,7 +10,7 @@ public class SemanticAnalyzer(CactusGrove grove) {
 	public CactusGrove Grove { get; } = grove;
 	//public bool HasErrors { get; private set; } = false;
 
-	private Dictionary<FileID, SemanticFileAnalyzer> _analyzers = new();
+	private Dictionary<FileSymbol, SemanticFileAnalyzer> _analyzers = new();
 
 	public bool AnalyzeGrove() {
 		//Start at root
@@ -30,7 +30,7 @@ public class SemanticAnalyzer(CactusGrove grove) {
 	bool AnalyzeFile(CactusFile file) {
 		var fileAnalyzer = new SemanticFileAnalyzer(this, file);
 		
-		_analyzers.Add(file.ID, fileAnalyzer);
+		_analyzers.Add(file.Symbol, fileAnalyzer);
 		
 		fileAnalyzer.AnalyzeFile();
 		try {
@@ -45,16 +45,16 @@ public class SemanticAnalyzer(CactusGrove grove) {
 	/// Handles the request for a file. If not yet read, reads it from the disk, then analyzes it.
 	/// If file doesn't exist, returns null
 	/// </summary>
-	/// <param name="fileId"></param>
+	/// <param name="fileSymbol"></param>
 	/// <returns></returns>
-	public CactusFile? RequestFile(FileID fileId) {
-		CactusFile? file = Grove.GetFile(fileId);
+	public CactusFile? RequestFile(FileSymbol fileSymbol) {
+		CactusFile? file = Grove.GetFile(fileSymbol);
 
 		//If file is already read, just return
 		if (file != null)
 			return file;
 		//Read new file:
-		file = Grove.AddFileFromID(fileId);
+		file = Grove.AddFileFromID(fileSymbol);
 		
 		AnalyzeFile(file);
 

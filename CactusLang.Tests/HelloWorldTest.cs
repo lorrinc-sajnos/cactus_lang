@@ -17,7 +17,7 @@ public class HelloWorldTest {
 	[TestMethod]
 	public void TestHelloWorldVirtualFile() =>
 		CctsAssert.CompileRunMatchStdout(new VirtualSourceFile(
-				"hello_world.ccts",
+				"hello_world/hello_world.ccts",
 				"""
 				i32 main() {
 				    print("Hello, world!");

@@ -12,5 +12,5 @@ public class ForLoop(VarDclStatement loopDcl, Expression condition, Expression i
 
     public Expression EndStatement { get; } = iter;
 
-    public CodeBlock LoopBody { get; } = new(parentBlock.Function);
+    public CodeBlock LoopBody { get; } = new(parentBlock.Method);
 }

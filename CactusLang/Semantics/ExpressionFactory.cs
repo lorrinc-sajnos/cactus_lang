@@ -19,6 +19,7 @@ using CactusLang.Model.Types.Literals;
 using CactusLang.Model.Types.PrimitiveTypes;
 using CactusLang.Semantics.Errors;
 using CactusLang.Util;
+using FieldReference = CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.FieldReference;
 using GP = GrammarParser;
 using IncludedFileRef = CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.IncludedFileRef;
 
@@ -28,7 +29,6 @@ namespace CactusLang.Semantics;
 public class ExpressionFactory {
     private readonly CactusFile _file;
     private readonly ErrorHandler _errorHandler;
-    private readonly FileTypeTable _fileTypeTable;
     private readonly Scope _scope;
     private readonly GrammarParser.ExpressionContext _startExpression;
 
@@ -36,7 +36,6 @@ public class ExpressionFactory {
     public ExpressionFactory(CactusFile cactusFile, SemanticFileAnalyzer analyzer, Scope scope,
         GP.ExpressionContext expNode) {
         _errorHandler = analyzer.ErrorHandler;
-        _fileTypeTable = analyzer._typeTable;
         _scope = scope;
         _file = cactusFile;
         _startExpression = expNode;
@@ -179,11 +178,11 @@ public class ExpressionFactory {
             return _errorHandler.ErrorInExpression(CactusError.ID_NOT_FOUND, fieldRefCtx.varRef(), fieldName);
         }
 
-        return new ObjectFieldRefExp(primaryExpr, new FieldReference(refObj, field, refOp));
+        return new ObjectFieldRefExp(primaryExpr, new Model.Operators.ObjectReferences.FieldReference(refObj, field, refOp));
     }
 
     private Expression GetPrimaryExp_GetAlloc(GP.AllocContext ctx) {
-        CactusType type = _fileTypeTable.GetFromCtx(ctx.type());
+        CactusType type = _scope.GetType(ctx.type());
         return new Alloc(type);
     }
 
@@ -216,7 +215,7 @@ public class ExpressionFactory {
         var paramEpxs = GetFuncParams(ctx);
         FuncCandidate funcCand = GetFuncCandidate(ctx.funcRef().GetText(), paramEpxs);
 
-        CactusFunction? func = _scope.GetMatchingFunction(funcCand);
+        CactusMethod? func = _scope.GetMatchingFunction(funcCand);
         if (func == null) {
             return _errorHandler.ErrorInExpression(CactusError.ID_NOT_FOUND, ctx, funcCand.ToString());
         }
@@ -230,13 +229,12 @@ public class ExpressionFactory {
         var symbol = _scope.GetVariable(id);
 
         if (symbol != null) {
-            if (symbol is FieldSymbol memberFieldRefSymbol)
-                return new LocalVarRef(memberFieldRefSymbol);
-
-            return new VarRef(symbol);
+            if (symbol is FieldSymbol fieldSymbol)
+                return new FieldReference(fieldSymbol);
+            return new  VarRefExpression(symbol);
         }
 
-        //Try file refference
+        //Try file reference
         var incFile = _file.IncludeManager.GetIncludedFile(id);
         if (incFile != null) {
             return new IncludedFileRef(incFile);

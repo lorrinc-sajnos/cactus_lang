@@ -7,12 +7,14 @@ public class IncludedFile : IEntity {
     public CactusFile CactusFile { get; }
     public CactusFile ParentFile { get; }
     public string Alias { get; }
+    public IEntity? Parent { get; }
     public string Name => Alias;
-    public FileID ParentID => ParentFile.ID;
+    public FileSymbol ParentSymbol => ParentFile.Symbol;
 
     public IncludedFile(CactusFile includedFile, string alias, CactusFile parentFile) {
         CactusFile = includedFile;
         ParentFile = parentFile;
+        Parent = parentFile;
         Alias = alias;
         MemberType = new Type(this);
     }
@@ -46,5 +48,5 @@ public class IncludedFile : IEntity {
 
     public List<CactusField> GetFields() => CactusFile.GetFields();
 
-    public IEntity? GetMemberHolder(string name) => CactusFile.DeclStructStore.GetStruct(name);
+    public IEntity? GetStruct(string name) => CactusFile.StructStore.Get(name);
 }

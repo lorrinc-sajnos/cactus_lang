@@ -13,7 +13,7 @@ public class IfStatement(Expression condition, CodeBlock parentBlock, ElseBranch
 {
     public Expression Condition { get; } = condition;
 
-    public CodeBlock Body { get; } = new(parentBlock.Function);
+    public CodeBlock Body { get; } = new(parentBlock.Method);
 
     public ElseBranch? Else { get; set;} = elseBranch;
 }
@@ -23,6 +23,6 @@ public class ElseBranch(IElseBranchOwner parent, Expression? condition, CodeBloc
     public IElseBranchOwner Parent { get; } = parent;
     public Expression? Condition { get; } = condition;
 
-    public CodeBlock Body { get; } = new(parentBlock.Function);
+    public CodeBlock Body { get; } = new(parentBlock.Method);
     public ElseBranch? Else { get; set;} =  elseBranch;
 }

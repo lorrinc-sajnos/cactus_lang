@@ -5,18 +5,18 @@ using CactusLang.Tags;
 namespace CactusLang.Model.Symbols;
 
 public class MethodSymbol(CactusType retType, string name, CactusFile parent) {
-	public FileID FileID { get; } = parent.ID;
+	public FileSymbol FileSymbol { get; } = parent.Symbol;
 	
 	public IEntity Parent { get; } = parent;
 	public string Name { get; } = name;
 	public CactusType ReturnType { get; } = retType;
-	public OrderedDictionary<string, FieldSymbol> Params { get; } = new();
+	public OrderedDictionary<string, VariableSymbol> Params { get; } = new();
 
-	public void AddParameter(FieldSymbol parameter) {
+	public void AddParameter(VariableSymbol parameter) {
 		Params.Add(parameter.Name, parameter);
 	}
 
-	public List<FieldSymbol> GetParameters() => Params.Values.ToList();
+	public List<VariableSymbol> GetParameters() => Params.Values.ToList();
 
 
 	public bool ExactSignatureMatch(FuncCandidate cand) {
@@ -53,7 +53,7 @@ public class MethodSymbol(CactusType retType, string name, CactusFile parent) {
 	}
 
 	private bool Equals(MethodSymbol other) {
-		if (!FileID.Equals(other.FileID))
+		if (!FileSymbol.Equals(other.FileSymbol))
 			return false;
 		if (!Name.Equals(other.Name))
 			return false;
@@ -73,7 +73,7 @@ public class MethodSymbol(CactusType retType, string name, CactusFile parent) {
 	}
 
 	public override int GetHashCode() {
-		return HashCode.Combine(FileID, Name, ReturnType, Params);
+		return HashCode.Combine(FileSymbol, Name, ReturnType, Params);
 	}
 }
 

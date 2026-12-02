@@ -1,3 +1,4 @@
+using CactusLang.Model.Types.Abstract;
 using CactusLang.Util;
 
 namespace CactusLang.Model.Types;
@@ -28,4 +29,29 @@ public abstract class CactusType : IHaveName {
     public override string ToString() => Name;
 
     //public abstract string CName { get; }
+
+    /// <summary>
+    /// Check, if two types can match each other. If they can, it returns this common type. 
+    /// </summary>
+    /// <param name="left"></param>
+    /// <param name="right"></param>
+    /// <returns>The common type ifi it exits, ErrorType.ERROR otherwise.</returns>
+    public static CactusType Match(CactusType? left, CactusType? right) {
+        if (left is null || right is null) return ErrorType.ERROR;
+        
+        if (left.Equals(right) || left.Equals(right.ImplicitCast(left))) return left;
+
+        if (right.Equals(left.ImplicitCast(right))) return right;
+        
+        return ErrorType.ERROR;
+    }
+
+    /// <summary>
+    /// Tries to cast the type into the target type. On success, it returns the target, otherwise, ERROR.
+    /// </summary>
+    /// <param name="target"></param>
+    /// <returns></returns>
+    public CactusType ImplicitCast(CactusType target) => CanImplicitCast(target) ? target : ErrorType.ERROR;
+    
+    public abstract bool CanImplicitCast(CactusType target);
 }

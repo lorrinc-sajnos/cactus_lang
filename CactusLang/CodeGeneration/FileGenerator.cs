@@ -1,10 +1,12 @@
 using CactusLang.CodeGeneration.CCodeGenerator;
 using CactusLang.Model;
 using CactusLang.Model.CodeStructure;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Entities.IncludedFiles;
 using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.CodeStructure.Statements;
 using CactusLang.Model.CodeStructure.Statements.ControlFlow;
+using CactusLang.Model.Symbols;
 using CactusLang.Model.Visitors;
 using CactusLang.Tags;
 using CactusLang.Util;
@@ -35,7 +37,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     public string FilePath => $"{_outDirectory}/{_fileName}";
     private string _outDirectory;
 
-    private NameResolver _resolver;
+    private NameResolver _R;
     private readonly StructTable _table;
 
     #region Sourcefiles
@@ -45,7 +47,8 @@ public class FileGenerator : CodeModelVisitor<int> {
 
     #endregion
 
-    public FileGenerator(GroveGenerator groveGenerator, CactusFile cactusFile, string outputFileName, StructTable table) :
+    public FileGenerator(GroveGenerator groveGenerator, CactusFile cactusFile, string outputFileName,
+        StructTable table) :
         base(1, 0) {
         _state = new();
         _cactusFile = cactusFile;
@@ -62,7 +65,7 @@ public class FileGenerator : CodeModelVisitor<int> {
         Header = new CFile(headerPath);
 
 
-        _resolver = new(cactusFile);
+        _R = new(cactusFile);
 
         _groveGenerator = groveGenerator;
         _table = table;
@@ -102,7 +105,7 @@ public class FileGenerator : CodeModelVisitor<int> {
             $$"""
 
               i32 main() {
-                  return {{_resolver.GetFileFunc(_cactusGrove.GetEntryPoint())}}();
+                  return {{_R.GetMethodName(_cactusGrove.GetEntryPoint().Symbol)}}();
               }
 
               """
@@ -110,7 +113,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     }
 
     private void InitHeader() {
-        string headerGuard = _resolver.GetFileAsHeaderGuard(_cactusFile);
+        string headerGuard = _R.GetFileAsHeaderGuard(_cactusFile.Symbol);
 
         Header.AddAsMultipleLines(
             CodeScope.Location.TOP,
@@ -120,7 +123,7 @@ public class FileGenerator : CodeModelVisitor<int> {
 
               #include "ccts_std.h"
               //Type table for objects
-              #include "type_table.h"
+              //#include "type_table.h"
               """
         );
 
@@ -130,7 +133,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     #region Preprocessing
 
     protected override int VisitIncludedFile(IncludedFile includedFile) {
-        Header.AddLineTop($"#include \"{_resolver.GetFileAsHeaderFile(includedFile.CactusFile)}\"");
+        Header.AddLineTop($"#include \"{_R.GetFileAsHeaderFile(includedFile.CactusFile.Symbol)}\"");
         return 1;
     }
 
@@ -138,13 +141,15 @@ public class FileGenerator : CodeModelVisitor<int> {
 
     #region FileScopeHeader
 
-    protected override int VisitFileFunction(FileFunction fileFunction) {
-        string header = _resolver.GetFunctionHeader(fileFunction);
+    protected override int VisitFileMethod(CactusMethod fileFunction) {
+        string header = _R.GetMethodHeader(fileFunction.Symbol);
+        
+        
         Header.AddLineTop(header + ";");
 
         Source.AddLine(header + " {");
         Source.StepIn();
-        var res = base.VisitFileFunction(fileFunction);
+        var res = base.VisitFileMethod(fileFunction);
         Source.StepOut();
         Source.AddLine("}");
         Source.AddLine("");
@@ -161,29 +166,29 @@ public class FileGenerator : CodeModelVisitor<int> {
         //Switch the order around, so we can close the struct, then declare the functions
         Header.StepInTop();
 
-        foreach (var field in cactusStruct.Fields.GetFields())
+        foreach (var field in cactusStruct.Fields.GetAll())
             VisitStructField(field);
 
         Header.StepOutTop();
         Header.AddLineBot();
         Header.AddLineBot();
 
-        Header.AddLineTop($"}} {_resolver.GetEntityName(cactusStruct)};");
+        Header.AddLineTop($"}} {_R.GetEntityName(cactusStruct)};");
 
-        foreach (var func in cactusStruct.Methods.GetFunctions())
+        foreach (var func in cactusStruct.Methods.GetMethod())
             VisitStructMethod(func);
 
         return 1;
     }
 
-    protected override int VisitStructField(StructField sF) {
-        Header.AddLineTop($"{_resolver.GetBaseType(sF.Type)} {sF.Name};");
+    protected override int VisitStructField(CactusField sF) {
+        Header.AddLineTop($"{_R.GetType(sF.Type)} {sF.Name};");
         return base.VisitStructField(sF);
     }
 
-    protected override int VisitStructMethod(StructMethod method) {
+    protected override int VisitStructMethod(CactusMethod method) {
         //Generate method
-        string header = _resolver.GetStructMethodHeader(method);
+        string header = _R.GetStructMethodHeader(method.Symbol);
         Header.AddLine(header + ";");
 
         Source.AddLine(header + " {");
@@ -201,7 +206,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     #region Statements
 
     protected override int VisitExpressionStatement(ExpressionStatement expressionStatement) {
-        ExpressionCodeFactory factory = new(_resolver, expressionStatement.Expression, _state);
+        ExpressionCodeFactory factory = new(_R, expressionStatement.Expression, _state);
 
         string result = factory.Manufacture() + ";";
         Source.AddLine(result);
@@ -210,16 +215,14 @@ public class FileGenerator : CodeModelVisitor<int> {
 
 
     protected override int VisitReturnStatement(ReturnStatement returnStatement) {
-        VisitStatementTags(returnStatement, t => { t.OnReturnStatement(returnStatement, this); });
-
-        string retExpr = ExpressionCodeFactory.Manufacture(_resolver, returnStatement.Expression, _state);
+        string retExpr = ExpressionCodeFactory.Manufacture(_R, returnStatement.Expression, _state);
         Source.AddLine($"return  ({retExpr});");
         return 1;
     }
 
 
     protected override int VisitFreeStatement(FreeStatement freeStatement) {
-        string freeExpr = ExpressionCodeFactory.Manufacture(_resolver, freeStatement.Expression, _state);
+        string freeExpr = ExpressionCodeFactory.Manufacture(_R, freeStatement.Expression, _state);
         string result = $"free({freeExpr});";
         Source.AddLine(result);
         return 1;
@@ -243,7 +246,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     #region Control Flow
 
     protected override int VisitIfStatement(IfStatement ifStatement) {
-        Source.AddLine("if (" + ExpressionCodeFactory.Manufacture(_resolver, ifStatement.Condition) + ") {");
+        Source.AddLine("if (" + ExpressionCodeFactory.Manufacture(_R, ifStatement.Condition) + ") {");
 
         Source.StepIn();
         var res = base.VisitCodeBlock(ifStatement.Body);
@@ -260,7 +263,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     protected override int VisitElseBranch(ElseBranch elseBranch) {
         Source.Add("} else ");
         if (elseBranch.Condition != null)
-            Source.Add("if (" + ExpressionCodeFactory.Manufacture(_resolver, elseBranch.Condition) + ") ");
+            Source.Add("if (" + ExpressionCodeFactory.Manufacture(_R, elseBranch.Condition) + ") ");
         Source.AddLine("{");
 
         Source.StepIn();
@@ -276,7 +279,7 @@ public class FileGenerator : CodeModelVisitor<int> {
     }
 
     protected override int VisitWhileLoop(WhileLoop whileLoop) {
-        string loopTop = "while (" + ExpressionCodeFactory.Manufacture(_resolver, whileLoop.Condition) + ") {";
+        string loopTop = "while (" + ExpressionCodeFactory.Manufacture(_R, whileLoop.Condition) + ") {";
         Source.AddLine(loopTop);
 
         Source.StepIn();
@@ -290,8 +293,8 @@ public class FileGenerator : CodeModelVisitor<int> {
 
     protected override int VisitForLoop(ForLoop forLoop) {
         var loopTop = "for (" + GetVarDclString(forLoop.LoopDcl)
-                              + " ; " + ExpressionCodeFactory.Manufacture(_resolver, forLoop.Condition)
-                              + " ; " + ExpressionCodeFactory.Manufacture(_resolver, forLoop.EndStatement) + ") {";
+                              + " ; " + ExpressionCodeFactory.Manufacture(_R, forLoop.Condition)
+                              + " ; " + ExpressionCodeFactory.Manufacture(_R, forLoop.EndStatement) + ") {";
         Source.AddLine(loopTop);
 
         Source.StepIn();
@@ -307,40 +310,14 @@ public class FileGenerator : CodeModelVisitor<int> {
 
     #endregion
 
-    #region Tag visits
-
-    private void VisitFileTags(CactusFile cactusFile, Action<Tag> action) {
-        foreach (Tag tag in cactusFile.TagContainer.GetTags())
-            action(tag);
-    }
-
-    private void VisitFunctionTags(CactusFunction func, Action<Tag> action) {
-        VisitFileTags(func.CactusFile, action);
-
-        foreach (Tag tag in func.TagContainer.GetTags())
-            action(tag);
-    }
-
-    private void VisitStatementTags(Statement statement, Action<Tag> action) {
-        VisitFunctionTags(statement.CodeBlock.Function, action);
-
-        foreach (Tag tag in statement.TagContainer.GetTags())
-            action.Invoke(tag);
-    }
-
-    #endregion
-
     #region IO
 
     public void GenerateFiles() {
-        //Creating directory if doesnt exist
         Directory.CreateDirectory(_outDirectory);
 
-        //Generate Header file
         Header.WriteToFile();
         _groveGenerator.HFilesGenerated.Add(Header);
 
-        //Generate Source file
         Source.WriteToFile();
         _groveGenerator.CFilesGenerated.Add(Source);
     }
@@ -348,20 +325,15 @@ public class FileGenerator : CodeModelVisitor<int> {
 
     private string GetVarDclString(VarDclStatement varDclStatement) {
         string result = "";
-        result += $"{_resolver.GetBaseType(varDclStatement.VarType)} ";
-        var dclBodies = varDclStatement.GetBodies();
-        UtilFunc.SeparatedForEach(dclBodies,
-            (body) => {
-                result += body.Field.CName;
-                if (body.HasValue) {
-                    string varVal = ExpressionCodeFactory.Manufacture(_resolver, body.Value!);
-                    result += $" = {varVal}";
-                }
-            },
-            (_, _) => result += NameResolver.PARAM_SEP
-        );
+        result += _R.GetType(varDclStatement.VarType) + "  ";
+        var dclBodies = varDclStatement
+            .GetBodies().Select(b =>
+                b.Variable.Name + (b.HasValue ? " = " + b.Value : "")
+            );
+        result += string.Join(", ", dclBodies);
+
         return result;
     }
-
+    
     #endregion
 }

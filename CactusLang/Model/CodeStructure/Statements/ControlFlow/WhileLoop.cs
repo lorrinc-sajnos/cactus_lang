@@ -7,5 +7,5 @@ public class WhileLoop(Expression condition, CodeBlock parentBlock) : Statement(
 {
     public Expression Condition { get; } = condition;
 
-    public CodeBlock Body { get; } = new(parentBlock.Function);
+    public CodeBlock Body { get; } = new(parentBlock.Method);
 }

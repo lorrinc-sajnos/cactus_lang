@@ -1,20 +1,15 @@
-//Generates the code in the Cactus directory
-
 grammar Grammar;
-
-
+//********************************
+// Grammar of Cactus
+//********************************
 codefile
     : (headerStatement)*
      (fileStatement)* EOF;
 
-//Parser Rules
 tags: tag+;
 tag: TAG;
 
-headerStatement
-        : (includeFile EOS);
-    
-    
+headerStatement : (includeFile EOS);  
     includeFile: KYW_INCLUDE filepath KYW_AS fileAlias; //include <file>;
         fileAlias: ID;
         
@@ -25,13 +20,10 @@ headerStatement
     
 fileStatement
     : (tags EOS)
-	//| tags EOS
 	| (fileVarDcl EOS)
 	| (funcDcl)
 	| (structDcl)
-	//Objects
 	| (interfDcl)
-	| (classDcl)
 	;
 
 type: (parentObj OP_REF)* root;
@@ -43,19 +35,18 @@ root:
     );
 parentObj: ID;
 
-fileVarDcl: varDcl;
 
 //Function declaration
-
 funcDclHeader: tags? returnType funcName PARN_OPN (param (COMMA param)*)? PARN_CLS;
 
-funcDcl: funcDclHeader(
-        codeBody
-        | funcLamdBody EOS
-        | ppc__C_Code_Body
-        | ppc__C_Func_Map EOS
-    );
-
+funcDcl : funcDclHeader funcBody;
+    
+funcBody: (
+   codeBlock | 
+   funcLamdBody EOS |
+   ppc__C_Code_Body |
+   ppc__C_Func_Map EOS
+);
 funcLamdBody: OP_LAMDA expression;
 
 returnType: type;
@@ -64,54 +55,55 @@ paramName: ID;
 funcName: ID;
     varName: ID;
 
-//Field/Global variable declaration
-fieldDcl: tags? type varName (COMMA varName)*;
-
-//Struct declaration
-structName: ID;
-//Struct declaration
-structDcl:
-	tags? KYW_STRUCT structName BODY_OPN //
-	structBody//
-	BODY_CLS;
-	
-structBody: (
-        funcDcl
-        | (fieldDcl EOS)
-    )*;
+fileVarDcl: tags? type varName (COMMA varName)*;
 
 //Objects
-//Class
-className: ID;
-classDcl:
-	tags? KYW_CLASS className (OP_ACC interfaces)? BODY_OPN //
-	    classBody//
+//-----------------------
+// Structs
+//-----------------------
+structName: ID;
+structDcl:
+	tags? KYW_STRUCT structName (OP_ACC implInterfaces)? BODY_OPN 
+	    structBody
 	BODY_CLS;
-	
-interfaces: interfName (COMMA interfName)*;
 
-classBody: (
-        funcDcl
-        | (fieldDcl EOS)
-    )*;
+toInterface: KYW_INTERF;
+
+structBody: (
+	methodDcl |
+	(fieldDcl EOS)
+)*;
+    
+    
+implInterfaces: interfName (COMMA interfName)*;
+methodDcl: methodDclHeader funcBody;
+    methodDclHeader: 
+        tags? toInterface? returnType funcName PARN_OPN (param (COMMA param)*)? PARN_CLS;
+
+fieldDcl: tags? toInterface? type varName (COMMA varName)*;
 
 //Interface
-interfName: ID;
 interfDcl:
-    tags? KYW_INTERF interfName  BODY_OPN
+    tags? KYW_INTERF interfName (OP_ACC implInterfaces)? BODY_OPN
         interfBody
     BODY_CLS;
- 
-
+    
 interfBody: (    
-    (funcSignature EOS)
-    | (fieldDcl EOS)
+    (funcSignature EOS) |
+    (interfFieldDcl EOS)
 )*;
 
+ 
+interfName: ID;
+interfFieldDcl: tags? type varName (COMMA varName)*;
+
 funcSignature: funcDclHeader;
+//-----------------------
+
+
 
 //Code
-codeBody: BODY_OPN (statement)* BODY_CLS;
+codeBlock: BODY_OPN (statement)* BODY_CLS;
 
 statement
     : tags?
@@ -223,8 +215,6 @@ primaryExp
 methodCall: accOp funcCall;
 fieldRef: accOp varRef;
 
-
-
 primaryExpVal
     : parenthsExp
     | funcCall
@@ -232,8 +222,6 @@ primaryExpVal
     | literalExp
     | ppc__funcCall
     ;
-
-
 
 accOp: OP_ACC | OP_REF;
 
@@ -294,8 +282,8 @@ varRef: ID;//The name of the variable can be refferenced eg.: car.driver:name
 //Controll statements
 ifCond : expression;
 
-ifStatement: KYW_IF PARN_OPN ifCond PARN_CLS codeBody elseStatement?;
-elseStatement: KYW_ELSE (KYW_IF PARN_OPN ifCond PARN_CLS)? codeBody elseStatement?;
+ifStatement: KYW_IF PARN_OPN ifCond PARN_CLS codeBlock elseStatement?;
+elseStatement: KYW_ELSE (KYW_IF PARN_OPN ifCond PARN_CLS)? codeBlock elseStatement?;
 
 returnStatement: KYW_RETURN | (KYW_RETURN expression);
 
@@ -306,10 +294,10 @@ endExp: expression;
 continueStatement: KYW_CONTINUE;
 breakStatement: KYW_BREAK;
 
-forLoop: KYW_FOR PARN_OPN loopDecl EOS loopCond EOS endExp PARN_CLS codeBody;
+forLoop: KYW_FOR PARN_OPN loopDecl EOS loopCond EOS endExp PARN_CLS codeBlock;
 
 
-whileLoop: KYW_WHILE PARN_OPN loopCond PARN_CLS codeBody;
+whileLoop: KYW_WHILE PARN_OPN loopCond PARN_CLS codeBlock;
 
 //Preprocessor magic
 
@@ -333,18 +321,13 @@ ppc__funcCall: ppc__funcRef PARN_OPN funcParamVals? PARN_CLS;
 //Global Statements
 
 //Keywords:
-
-//
 KYW_INCLUDE: 'include';
 KYW_AS: 'as';
 KYW_UNDERSC: '_';
 
 //Object oriented keywords:
 KYW_STRUCT: 'struct';
-KYW_CLASS: 'class';
 KYW_INTERF: 'interf';
-KYW_STATIC: 'static';
-KYW_IMPLEMENTS: 'implements';
 
 //Literal keywords
 KYW_RETURN: 'return';
@@ -476,7 +459,7 @@ FLOAT_STR: INT_STR? '.' INT_STR FLOAT_TYPE?;
 
 CHAR: '\''(~['\\\r\n] | EscapeSequence)'\'';
 //String
-// Ellesve innen: https://github.com/antlr/grammars-v4/blob/master/c/C.g4
+// FORRÁS: https://github.com/antlr/grammars-v4/blob/master/c/C.g4
 fragment EscapeSequence: SimpleEscapeSequence;
 fragment SimpleEscapeSequence: '\\' ['"?abfnrtv\\];
 

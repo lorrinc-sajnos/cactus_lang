@@ -3,23 +3,20 @@ using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
 using CactusLang.Tags;
 
-namespace CactusLang.Model.CodeStructure;
+namespace CactusLang.Model.CodeStructure.Entities;
 
-public abstract class CactusFunction {
+public class CactusMethod{
+    public IEntity Parent { get; }
     protected readonly CodeBlock _codeBody;
     public CodeBlock CodeBody => _codeBody;
     public MethodSymbol Symbol { get; protected init; }
     public TagContainer TagContainer { get; } = new();
-    public CactusFile CactusFile { get; protected init; }
     public string Name => Symbol.Name;
     public CactusType ReturnType => Symbol.ReturnType;
-    public FunctionSignature GetSignature => new(Symbol);
 
-    protected CactusFunction(CactusFile cactusFile, MethodSymbol symbol) {
+    public CactusMethod(IEntity parent, MethodSymbol symbol) {
         Symbol = symbol;
         _codeBody = new CodeBlock(this);
-        CactusFile = cactusFile;
+        Parent = parent;
     }
-
-    //public abstract string CName { get; }
 }

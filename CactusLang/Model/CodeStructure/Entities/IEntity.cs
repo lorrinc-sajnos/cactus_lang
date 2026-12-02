@@ -5,9 +5,10 @@ using CactusLang.Model.Types;
 namespace CactusLang.Model.CodeStructure.Entities;
 
 public interface IEntity : IFieldHolder<CactusField> {
+    public IEntity? Parent { get; }
     public string Name { get; }
 
-    public FileID ParentID { get; }
+    public FileSymbol ParentSymbol { get; }
 
     public CactusType MemberType { get; }
     

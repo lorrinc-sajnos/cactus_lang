@@ -1,6 +1,7 @@
 using CactusLang.Compiling.Codefiles;
 using CactusLang.Model.CodeStructure;
 using CactusLang.Model.CodeStructure.Entities;
+using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.Stores;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
@@ -13,7 +14,7 @@ namespace CactusLang.Model;
 public class CactusFile : IEntity {
     private CactusFile(CactusGrove grove, SourceFile source) {
         SourceFile = source;
-        ID = FileID.FromAbsolutePathDcl(source.Path,grove);
+        Symbol = FileSymbol.FromAbsolutePathDcl(source.Path,grove);
         Filename = source.Path;
         Grove = grove;
 
@@ -28,15 +29,14 @@ public class CactusFile : IEntity {
     }
 
     public SourceFile SourceFile { get; }
-    public FileID ID { get; }
+    public FileSymbol Symbol { get; }
     public string Filename { get; }
     public CactusGrove Grove { get; }
     
-    public FieldStore<FileVariable> Fields { get; } = new ();
-    public FunctionStore<FileFunction> Functions { get; } = new ();
+    public Store<CactusField> Fields { get; } = new ();
+    public MethodStore Methods { get; } = new ();
     public IncludeManager IncludeManager { get; }
-
-    public DeclStructStore DeclStructStore { get; } = new ();
+    public Store<CactusStruct> StructStore { get; } = new ();
     
     public TagContainer TagContainer { get; } = new ();
 
@@ -54,28 +54,29 @@ public class CactusFile : IEntity {
     
     #region MemberHolder Interface
 
-    public CactusMethod? GetExactMethod(MethodSymbol id) => Functions.GetExactFunction(id);
+    public CactusMethod? GetExactMethod(MethodSymbol id) => Methods.GetExactFunction(id);
 
-    public bool ContainsExactMethod(FuncCandidate id) => Functions.ContainsExactFunction(id);
+    public bool ContainsExactMethod(FuncCandidate id) => Methods.ContainsExactFunction(id);
 
-    public CactusMethod? GetExactMethod(FuncCandidate sign) => Functions.GetExactFunction(sign);
+    public CactusMethod? GetExactMethod(FuncCandidate sign) => Methods.GetExactFunction(sign);
 
-    public CactusMethod? GetMatchingMethod(FuncCandidate id) => Functions.GetMatchingFunction(id);
+    public CactusMethod? GetMatchingMethod(FuncCandidate id) => Methods.GetMatchingFunction(id);
 
-    public bool ContainsMatchingMethod(FuncCandidate id) => Functions.ContainsMatchingFunction(id);
+    public bool ContainsMatchingMethod(FuncCandidate id) => Methods.ContainsMatchingFunction(id);
 
-    public MethodSymbol? GetMatchingId(FuncCandidate signature) => Functions.GetMatchingId(signature);
+    public MethodSymbol? GetMatchingId(FuncCandidate signature) => Methods.GetMatchingId(signature);
 
-    public List<CactusMethod> GetMethods() => Functions.GetFunctions().ConvertAll(CactusMethod (x) =>x);
-    public CactusField? GetField(string name) => Fields.GetField(name);
+    public List<CactusMethod> GetMethods() => Methods.GetMethod().ConvertAll(CactusMethod (x) =>x);
+    public CactusField? GetField(string name) => Fields.Get(name);
 
-    public List<CactusField> GetFields() => Fields.GetFields().ConvertAll(CactusField (x) =>x);
+    public List<CactusField> GetFields() => Fields.GetAll().ConvertAll(CactusField (x) =>x);
     
     #endregion
 
+    public IEntity? Parent => null;
     public string Name => Filename;
 
-    public FileID ParentID => throw new NotImplementedException();
+    public FileSymbol ParentSymbol => throw new NotImplementedException();
 
     public CactusType MemberType => throw new NotImplementedException();
 

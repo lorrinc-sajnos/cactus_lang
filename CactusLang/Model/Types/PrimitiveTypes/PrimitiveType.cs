@@ -1,6 +1,8 @@
+using CactusLang.Model.Types.Abstract;
+
 namespace CactusLang.Model.Types.PrimitiveTypes;
 
-public class PrimitiveType : CactusType {
+public abstract class PrimitiveType : CactusType {
     public PrimitiveType(string name, PrimType primType, int size) {
         Name = name;
         Size = size;
@@ -10,8 +12,6 @@ public class PrimitiveType : CactusType {
     public override string Name { get; }
     public override int Size { get; }
     
-    
-
     public enum PrimType {
         Float,
         Integer,
@@ -21,8 +21,8 @@ public class PrimitiveType : CactusType {
         Void
     }
 
-    public static readonly PrimitiveType BOOL = new("bool", PrimType.Bool, 1);
-    public static readonly PrimitiveType VOID = new("void", PrimType.Void, 0);
+    public static readonly BoolType BOOL = new("bool", PrimType.Bool, 1);
+    public static readonly VoidType VOID = new("void", PrimType.Void, 0);
 
     public static void Init() {
         IntegerType.InitInt();
@@ -43,4 +43,11 @@ public class PrimitiveType : CactusType {
     public static HashSet<PrimitiveType> GetPrimitives() => [..Primitives];
 
     public PrimType Kind { get; }
+}
+
+public class BoolType(string name, PrimitiveType.PrimType primType, int size) : PrimitiveType(name, primType, size) {
+    public override bool CanImplicitCast(CactusType target) => false;
+}
+public class VoidType(string name, PrimitiveType.PrimType primType, int size) : PrimitiveType(name, primType, size) {
+    public override bool CanImplicitCast(CactusType target) => false;
 }

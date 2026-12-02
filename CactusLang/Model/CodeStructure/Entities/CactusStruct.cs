@@ -2,15 +2,17 @@ using CactusLang.Model.Stores;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
 using CactusLang.Model.Types.EntityTypes;
+using CactusLang.Util;
 
 namespace CactusLang.Model.CodeStructure.Entities.Structs;
 
-public class CactusStruct : IEntity {
-    public CactusStruct(string id, CactusFile cactusFile) {
+public class CactusStruct : IEntity, IHaveName {
+    public CactusStruct(string id, CactusFile parent) {
         Name = id;
-        Fields = new FieldStore<StructField>();
-        Methods = new FunctionStore<StructMethod>();
-        ParentID = cactusFile.ID;
+        Fields = new Store<CactusField>();
+        Methods = new MethodStore();
+        ParentSymbol = parent.Symbol;
+        Parent = parent;
         StructType = new StructType(this);
 
         ID = new StructID(this);
@@ -18,10 +20,11 @@ public class CactusStruct : IEntity {
 
     public StructID ID { get; }
 
+    public IEntity? Parent { get; }
     public string Name { get; }
-    public FileID ParentID { get; }
-    public FieldStore<StructField> Fields { get; }
-    public FunctionStore<StructMethod> Methods { get; }
+    public FileSymbol ParentSymbol { get; }
+    public Store<CactusField> Fields { get; }
+    public MethodStore Methods { get; }
 
     public StructType StructType { get; }
 
@@ -39,23 +42,23 @@ public class CactusStruct : IEntity {
 
     public MethodSymbol? GetMatchingId(FuncCandidate signature) => Methods.GetMatchingId(signature);
 
-    public List<CactusMethod> GetMethods() => Methods.GetFunctions().ConvertAll(CactusMethod (f) => f);
+    public List<CactusMethod> GetMethods() => Methods.GetMethod().ConvertAll(CactusMethod (f) => f);
 
-    public CactusField? GetField(string name) => Fields.GetField(name);
-    public List<CactusField> GetFields() => Fields.GetFields().ConvertAll<CactusField>(f => f);
+    public CactusField? GetField(string name) => Fields.Get(name);
+    public List<CactusField> GetFields() => Fields.GetAll().ConvertAll<CactusField>(f => f);
 
     #endregion
 }
 
 public readonly struct StructID(CactusStruct @struct) : IEquatable<StructID> {
-    public FileID FileID { get; } = @struct.ParentID;
+    public FileSymbol FileSymbol { get; } = @struct.ParentSymbol;
     public string Name { get; } = @struct.Name;
 
-    public bool Equals(StructID other) => FileID.Equals(other.FileID) && Name == other.Name;
+    public bool Equals(StructID other) => FileSymbol.Equals(other.FileSymbol) && Name == other.Name;
 
     public override bool Equals(object? obj) => obj is StructID other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(FileID, Name);
+    public override int GetHashCode() => HashCode.Combine(FileSymbol, Name);
 
     public static bool operator ==(StructID left, StructID right) => left.Equals(right);
 

@@ -1,4 +1,5 @@
 using CactusLang.Model.CodeStructure;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
@@ -36,11 +37,11 @@ public class FileScope : Scope {
 
     //public override FunctionSymbol? GetExactFunction(FuncId id) => _fileFunctionStore.GetExactFunction(id);
 
-    public override CactusFunction? GetMatchingFunction(FuncCandidate sign) => _cactusFile.Functions.GetMatchingFunction(sign);
+    public override CactusMethod? GetMatchingFunction(FuncCandidate sign) => _cactusFile.Methods.GetMatchingFunction(sign);
     
     public override int GetScopeDepth() => 0;
 
-    public override FieldSymbol? GetVariable(string id) {
+    public override VariableSymbol? GetVariable(string id) {
         var result = base.GetVariable(id);
         if (result != null) return result;
         //If result is null, try to read from file

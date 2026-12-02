@@ -6,20 +6,20 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace CactusLang.Tests.Model.Symbols;
 
 [TestClass]
-[TestSubject(typeof(FileID))]
-public class FileIDTest {
+[TestSubject(typeof(FileSymbol))]
+public class FileSymbolTest {
 
 	[TestMethod]
 	public void TestEquality() {
-		FileID a = new( ["foo"], "bar.test");
-		FileID b = new( ["foo"], "bar.test");
+		FileSymbol a = new( ["foo"], "bar.test");
+		FileSymbol b = new( ["foo"], "bar.test");
 		
 		Assert.IsTrue(a.Equals(b));
 		Assert.IsTrue(b.Equals(a));
 		
 		
-		FileID a2 = new( ["foo", "damn"], "bar.test");
-		FileID b2 = new( ["foo", "damn"], "bar.test");
+		FileSymbol a2 = new( ["foo", "damn"], "bar.test");
+		FileSymbol b2 = new( ["foo", "damn"], "bar.test");
 		
 		Assert.IsTrue(a2.Equals(b2));
 		Assert.IsTrue(b2.Equals(a2));

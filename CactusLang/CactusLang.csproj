@@ -15,8 +15,4 @@
       <Content Include="Grammar\Grammar.g4" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="CodeGeneration\TypeTable\" />
-    </ItemGroup>
-
 </Project>

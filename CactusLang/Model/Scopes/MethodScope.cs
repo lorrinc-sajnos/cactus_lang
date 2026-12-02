@@ -13,18 +13,18 @@ public class MethodScope : Scope {
 
     public MethodScope(CactusStruct mHolder) {
         _mHolder = mHolder;
-        _thisPtr = new FieldSymbol(_mHolder.MemberType.GetPointer(), "this");
+        _thisPtr = new FieldSymbol(_mHolder, _mHolder.MemberType.GetPointer(), "this");
 
         InitVariables();
     }
 
     private void InitVariables() {
         foreach (var varSymbol in _mHolder.GetFields()) {
-            var result = AddVariable(new FieldSymbol(_mHolder, varSymbol.Symbol));
+            var result = AddVariable(varSymbol.Symbol);
         }
     }
 
-    public override CactusFunction? GetMatchingFunction(FuncCandidate signature) {
+    public override CactusMethod? GetMatchingFunction(FuncCandidate signature) {
         if (_mHolder.ContainsMatchingMethod(signature))
             return _mHolder.GetMatchingMethod(signature);
 

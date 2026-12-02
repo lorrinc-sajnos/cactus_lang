@@ -1,13 +1,14 @@
 using CactusLang.Model.CodeStructure;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.Holders;
 using CactusLang.Model.Symbols;
 
 namespace CactusLang.Model.Stores;
 
-public class FunctionStore<TFunc>  where TFunc : CactusFunction {
-    private readonly OrderedDictionary<MethodSymbol, TFunc> _functions = new();
+public class MethodStore {
+    private readonly OrderedDictionary<MethodSymbol, CactusMethod> _functions = new();
 
-    public TFunc? GetExactFunction(MethodSymbol id) {
+    public CactusMethod? GetExactFunction(MethodSymbol id) {
         if (!_functions.ContainsKey(id)) {
             //throw new Exception($"Function {id} does not exist.");
 
@@ -25,7 +26,7 @@ public class FunctionStore<TFunc>  where TFunc : CactusFunction {
     public bool ContainsExactFunction(FuncCandidate id) =>
         _functions.Keys.Any(f => f.ExactSignatureMatch(id));
 
-    public TFunc? GetExactFunction(FuncCandidate sign) {
+    public CactusMethod? GetExactFunction(FuncCandidate sign) {
         var matches = _functions.Keys.Where(f => f.ExactSignatureMatch(sign)
         );
         var functionSymbols = matches as MethodSymbol[] ?? matches.ToArray();
@@ -34,7 +35,7 @@ public class FunctionStore<TFunc>  where TFunc : CactusFunction {
     }
 
 
-    public TFunc? GetMatchingFunction(FuncCandidate id) {
+    public CactusMethod? GetMatchingFunction(FuncCandidate id) {
         MethodSymbol? guessedId = GetMatchingId(id);
 
         if (guessedId == null)
@@ -69,7 +70,7 @@ public class FunctionStore<TFunc>  where TFunc : CactusFunction {
         return null;
     }
 
-    public bool AddFunction(TFunc variable) {
+    public bool AddFunction(CactusMethod variable) {
         if (_functions.ContainsKey(variable.Symbol)) {
             //throw new Exception($"Function {variable.Name} already exists");
             return false;
@@ -89,5 +90,5 @@ public class FunctionStore<TFunc>  where TFunc : CactusFunction {
         return true;
     }
 
-    public List<TFunc> GetFunctions() => _functions.Values.ToList();
+    public List<CactusMethod> GetMethod() => _functions.Values.ToList();
 }

@@ -7,8 +7,8 @@ using CactusLang.Model.Types.EntityTypes;
 namespace CactusLang.Model.CodeStructure.Entities;
 
 public class Interface {
-    private readonly List<FieldSignature> _fields;
-    private readonly List<MethodSignature> _methods;
+    private readonly List<FieldSymbol> _fields;
+    private readonly List<MethodSymbol> _methods;
     
     public Interface(string id, CactusFile cactusFile) {
         Name = id;

@@ -151,16 +151,6 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitParentObj([NotNull] GrammarParser.ParentObjContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.fileVarDcl"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	void EnterFileVarDcl([NotNull] GrammarParser.FileVarDclContext context);
-	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.fileVarDcl"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	void ExitFileVarDcl([NotNull] GrammarParser.FileVarDclContext context);
-	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.funcDclHeader"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
@@ -180,6 +170,16 @@ public interface IGrammarListener : IParseTreeListener {
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	void ExitFuncDcl([NotNull] GrammarParser.FuncDclContext context);
+	/// <summary>
+	/// Enter a parse tree produced by <see cref="GrammarParser.funcBody"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void EnterFuncBody([NotNull] GrammarParser.FuncBodyContext context);
+	/// <summary>
+	/// Exit a parse tree produced by <see cref="GrammarParser.funcBody"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void ExitFuncBody([NotNull] GrammarParser.FuncBodyContext context);
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.funcLamdBody"/>.
 	/// </summary>
@@ -241,15 +241,15 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitVarName([NotNull] GrammarParser.VarNameContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.fieldDcl"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.fileVarDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterFieldDcl([NotNull] GrammarParser.FieldDclContext context);
+	void EnterFileVarDcl([NotNull] GrammarParser.FileVarDclContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.fieldDcl"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.fileVarDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitFieldDcl([NotNull] GrammarParser.FieldDclContext context);
+	void ExitFileVarDcl([NotNull] GrammarParser.FileVarDclContext context);
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.structName"/>.
 	/// </summary>
@@ -271,6 +271,16 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitStructDcl([NotNull] GrammarParser.StructDclContext context);
 	/// <summary>
+	/// Enter a parse tree produced by <see cref="GrammarParser.toInterface"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void EnterToInterface([NotNull] GrammarParser.ToInterfaceContext context);
+	/// <summary>
+	/// Exit a parse tree produced by <see cref="GrammarParser.toInterface"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void ExitToInterface([NotNull] GrammarParser.ToInterfaceContext context);
+	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.structBody"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
@@ -281,55 +291,45 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitStructBody([NotNull] GrammarParser.StructBodyContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.className"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.implInterfaces"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterClassName([NotNull] GrammarParser.ClassNameContext context);
+	void EnterImplInterfaces([NotNull] GrammarParser.ImplInterfacesContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.className"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.implInterfaces"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitClassName([NotNull] GrammarParser.ClassNameContext context);
+	void ExitImplInterfaces([NotNull] GrammarParser.ImplInterfacesContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.classDcl"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.methodDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterClassDcl([NotNull] GrammarParser.ClassDclContext context);
+	void EnterMethodDcl([NotNull] GrammarParser.MethodDclContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.classDcl"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.methodDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitClassDcl([NotNull] GrammarParser.ClassDclContext context);
+	void ExitMethodDcl([NotNull] GrammarParser.MethodDclContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.interfaces"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.methodDclHeader"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterInterfaces([NotNull] GrammarParser.InterfacesContext context);
+	void EnterMethodDclHeader([NotNull] GrammarParser.MethodDclHeaderContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.interfaces"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.methodDclHeader"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitInterfaces([NotNull] GrammarParser.InterfacesContext context);
+	void ExitMethodDclHeader([NotNull] GrammarParser.MethodDclHeaderContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.classBody"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.fieldDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterClassBody([NotNull] GrammarParser.ClassBodyContext context);
+	void EnterFieldDcl([NotNull] GrammarParser.FieldDclContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.classBody"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.fieldDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitClassBody([NotNull] GrammarParser.ClassBodyContext context);
-	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.interfName"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	void EnterInterfName([NotNull] GrammarParser.InterfNameContext context);
-	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.interfName"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	void ExitInterfName([NotNull] GrammarParser.InterfNameContext context);
+	void ExitFieldDcl([NotNull] GrammarParser.FieldDclContext context);
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.interfDcl"/>.
 	/// </summary>
@@ -351,6 +351,26 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitInterfBody([NotNull] GrammarParser.InterfBodyContext context);
 	/// <summary>
+	/// Enter a parse tree produced by <see cref="GrammarParser.interfName"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void EnterInterfName([NotNull] GrammarParser.InterfNameContext context);
+	/// <summary>
+	/// Exit a parse tree produced by <see cref="GrammarParser.interfName"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void ExitInterfName([NotNull] GrammarParser.InterfNameContext context);
+	/// <summary>
+	/// Enter a parse tree produced by <see cref="GrammarParser.interfFieldDcl"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void EnterInterfFieldDcl([NotNull] GrammarParser.InterfFieldDclContext context);
+	/// <summary>
+	/// Exit a parse tree produced by <see cref="GrammarParser.interfFieldDcl"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	void ExitInterfFieldDcl([NotNull] GrammarParser.InterfFieldDclContext context);
+	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.funcSignature"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
@@ -361,15 +381,15 @@ public interface IGrammarListener : IParseTreeListener {
 	/// <param name="context">The parse tree.</param>
 	void ExitFuncSignature([NotNull] GrammarParser.FuncSignatureContext context);
 	/// <summary>
-	/// Enter a parse tree produced by <see cref="GrammarParser.codeBody"/>.
+	/// Enter a parse tree produced by <see cref="GrammarParser.codeBlock"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void EnterCodeBody([NotNull] GrammarParser.CodeBodyContext context);
+	void EnterCodeBlock([NotNull] GrammarParser.CodeBlockContext context);
 	/// <summary>
-	/// Exit a parse tree produced by <see cref="GrammarParser.codeBody"/>.
+	/// Exit a parse tree produced by <see cref="GrammarParser.codeBlock"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
-	void ExitCodeBody([NotNull] GrammarParser.CodeBodyContext context);
+	void ExitCodeBlock([NotNull] GrammarParser.CodeBlockContext context);
 	/// <summary>
 	/// Enter a parse tree produced by <see cref="GrammarParser.statement"/>.
 	/// </summary>

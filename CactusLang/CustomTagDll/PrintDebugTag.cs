@@ -1,6 +1,7 @@
 using CactusLang.CodeGeneration;
 using CactusLang.Model;
 using CactusLang.Model.CodeStructure;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Statements;
 using CactusLang.Tags;
 
@@ -21,7 +22,7 @@ public class PrintDebugTag : Tag {
         bool isDebugMode = TagContainer.Global.HasCommonVariable("DEBUG_MODE");
         if (!isDebugMode) return;
 
-        CactusFunction func = statement.CodeBlock.Function;
+        CactusMethod func = statement.CodeBlock.Method;
 
         string exprStr = "";//ExpressionCodeFactory.Manufacture(statement.Expression, generator.GenState);
         generator.Source.AddLine(

@@ -1,11 +1,11 @@
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Statements;
 
 namespace CactusLang.Model.CodeStructure.CodeBlocks;
 
-public class CodeBlock(CactusFunction parentFunction)
-{
+public class CodeBlock(Entities.CactusMethod parentMethod) {
     private readonly List<Statement> _statements = [];
-    public CactusFunction Function { get; private set; } = parentFunction;
+    public Entities.CactusMethod Method { get; private set; } = parentMethod;
     public virtual List<Statement> Statements => _statements;
 
     public virtual void AddStatement(Statement statement) => _statements.Add(statement);

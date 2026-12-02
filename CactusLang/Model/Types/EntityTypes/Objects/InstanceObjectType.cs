@@ -17,11 +17,11 @@ public class InstanceObjectType : EntityType, IObject  {
         throw new NotImplementedException();
     }
 
-    public bool HasMethod(MethodSignature methodSignature) {
+    public bool HasMethod(MethodSymbol methodSignature) {
         throw new NotImplementedException();
     }
 
-    public bool HasField(FieldSignature fieldSignature) {
+    public bool HasField(FieldSymbol fieldSignature) {
         throw new NotImplementedException();
     }
 }

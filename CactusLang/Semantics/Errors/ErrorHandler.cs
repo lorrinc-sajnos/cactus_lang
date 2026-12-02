@@ -30,7 +30,7 @@ public class ErrorHandler {
     }
 
     public ParserErrorListener ErrorListener { get; private set; }
-    public FileID FileID { get; private set; }
+    public FileSymbol FileSymbol { get; private set; }
 
     private readonly List<ErrorInstance> _errors;
 
@@ -38,7 +38,7 @@ public class ErrorHandler {
         _errors = new List<ErrorInstance>();
         ErrorListener = new(this);
         //_throwOnError =  throwOnError;
-        FileID = file.ID;
+        FileSymbol = file.Symbol;
     }
 
     private void AddCompError(ErrorInstance errorInstance) {

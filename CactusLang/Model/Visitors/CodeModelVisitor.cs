@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using CactusLang.Model.CodeStructure;
 using CactusLang.Model.CodeStructure.CodeBlocks;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Entities.IncludedFiles;
 using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.CodeStructure.Expressions;
@@ -13,6 +14,7 @@ using CactusLang.Model.Operators;
 using CactusLang.Model.Operators.ObjectReferences;
 using CactusLang.Model.Operators.Unary;
 using Expression = CactusLang.Model.CodeStructure.Expressions.Expression;
+using FieldReference = CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.FieldReference;
 
 // ReSharper disable VirtualMemberNeverOverridden.Global
 // ReSharper disable UnusedParameter.Global
@@ -44,9 +46,9 @@ public class CodeModelVisitor<T> {
     protected virtual T VisitCodeFile(CactusFile cactusFile) {
         var incResult = VisitIncludedFiles(cactusFile.IncludeManager.IncludedFiles);
         
-        var strResult = VisitFileStructs(cactusFile.DeclStructStore.GetStructs());
-        var varResult = VisitFileFields(cactusFile.Fields.GetFields());
-        var funcResult = VisitFileFunctions(cactusFile.Functions.GetFunctions());
+        var strResult = VisitFileStructs(cactusFile.StructStore.GetAll());
+        var varResult = VisitFileFields(cactusFile.Fields.GetAll());
+        var funcResult = VisitFileFunctions(cactusFile.Methods.GetMethod());
 
         return AggregateResults(strResult, varResult, funcResult);
     }
@@ -67,12 +69,12 @@ public class CodeModelVisitor<T> {
     protected virtual T VisitCactusStruct(CactusStruct cactusStruct) {
         var results = new List<T>();
 
-        foreach (var field in cactusStruct.Fields.GetFields()) {
+        foreach (var field in cactusStruct.Fields.GetAll()) {
             var result = VisitStructField(field);
             results.Add(result);
         }
 
-        foreach (var func in cactusStruct.Methods.GetFunctions()) {
+        foreach (var func in cactusStruct.Methods.GetMethod()) {
             var result = VisitStructMethod(func);
             results.Add(result);
         }
@@ -80,12 +82,12 @@ public class CodeModelVisitor<T> {
         return GetResult(results);
     }
 
-    protected virtual T VisitStructField(StructField structField) {
+    protected virtual T VisitStructField(CactusField structField) {
         //Nothing to visit!
         return _success;
     }
 
-    protected virtual T VisitStructMethod(StructMethod method) {
+    protected virtual T VisitStructMethod(CactusMethod method) {
         return VisitCodeBlock(method.CodeBody);
     }
 
@@ -93,7 +95,7 @@ public class CodeModelVisitor<T> {
 
     #region File Variables
 
-    protected virtual T VisitFileFields(List<FileVariable> fileVariables) {
+    protected virtual T VisitFileFields(List<CactusField> fileVariables) {
         var results = new List<T>();
         foreach (var fileVariable in fileVariables) {
             var result = VisitFileField(fileVariable);
@@ -102,7 +104,7 @@ public class CodeModelVisitor<T> {
         return GetResult(results);
     }
 
-    protected virtual T VisitFileField(FileVariable fileVariable) {
+    protected virtual T VisitFileField(CactusField fileVariable) {
         //Nothing to visit!
         return _success;
     }
@@ -130,18 +132,18 @@ public class CodeModelVisitor<T> {
     
     #region Methods
 
-    protected virtual T VisitFileFunctions(List<FileFunction> fileFunctions) {
+    protected virtual T VisitFileFunctions(List<CactusMethod> fileFunctions) {
         var results = new List<T>();
 
         foreach (var fileFunction in fileFunctions) {
-            var result = VisitFileFunction(fileFunction);
+            var result = VisitFileMethod(fileFunction);
             results.Add(result);
         }
 
         return GetResult(results);
     }
 
-    protected virtual T VisitFileFunction(FileFunction fileFunction) {
+    protected virtual T VisitFileMethod(CactusMethod fileFunction) {
         return VisitCodeBlock(fileFunction.CodeBody);
     }
 
@@ -323,11 +325,11 @@ public class CodeModelVisitor<T> {
             case ParenthsExp parenthsExpression:
                 primExpResult = VisitParenthsExpression(parenthsExpression);
                 break;
-            case VarRef varRef:
+            case FieldReference varRef:
                 primExpResult = VisitVarRefExpression(varRef);
                 break;
-            case LocalVarRef localVarRef:
-                primExpResult = VisitLocalVarRefExpression(localVarRef);
+            case VarRefExpression localVarRef:
+                primExpResult = VisitVariableReferenceExpression(localVarRef);
                 break;
             case LiteralExpression literalExpression:
                 primExpResult = VisitLiteralExpression(literalExpression);
@@ -386,12 +388,12 @@ public class CodeModelVisitor<T> {
         return VisitExpression(parenthsExpression.InnerExpression);
     }
 
-    protected virtual T VisitVarRefExpression(VarRef varRef) {
+    protected virtual T VisitVarRefExpression(FieldReference fieldReference) {
         //Nothing to visit!
         return _success;
     }
 
-    protected virtual T VisitLocalVarRefExpression(LocalVarRef structFieldRef) {
+    protected virtual T VisitVariableReferenceExpression(VarRefExpression structFieldRef) {
         //Nothing to visit!
         return _success;
     }
@@ -469,7 +471,7 @@ public class CodeModelVisitor<T> {
             case DereferenceOperator dereferenceOperator:
                 return VisitDereferenceOperator(dereferenceOperator);
 
-            case FieldReference objectFieldRef:
+            case Operators.ObjectReferences.FieldReference objectFieldRef:
                 return VisitObjectFieldRef(objectFieldRef);
             case MethodCall objectFuncCall:
                 return VisitObjectFuncCall(objectFuncCall);
@@ -491,7 +493,7 @@ public class CodeModelVisitor<T> {
         return _success;
     }
 
-    protected virtual T VisitObjectFieldRef(FieldReference fieldReference) {
+    protected virtual T VisitObjectFieldRef(Operators.ObjectReferences.FieldReference fieldReference) {
         //Nothing to visit!
         return _success;
     }

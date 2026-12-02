@@ -2,16 +2,14 @@ using CactusLang.Compiling.Codefiles;
 
 namespace CactusLang.Model.Symbols;
 
-public class FileID {
+public class FileSymbol {
     public string? ForeignRoot { get; }
-
     public string Filename { get; }
     public string[] Folders { get; }
-
     public string Extension { get; }
 
 
-    internal FileID(string[] folders, string filename, string? foreignRoot = null) {
+    internal FileSymbol(string[] folders, string filename, string? foreignRoot = null) {
         Filename = Path.GetFileNameWithoutExtension(filename);
 
         Extension = Path.GetExtension(filename);
@@ -22,12 +20,12 @@ public class FileID {
         ForeignRoot = foreignRoot;
     }
 
-    public static FileID FromAbsolutePathDcl(string absPath, CactusGrove grove, string? foreignRootFolder = null) {
+    public static FileSymbol FromAbsolutePathDcl(string absPath, CactusGrove grove, string? foreignRootFolder = null) {
         string relPath = Path.GetRelativePath(grove.RootFolder, absPath);
         return FromRelPathDcl(relPath, grove, foreignRootFolder);
     }
 
-    public static FileID FromRelPathDcl(string relPath, CactusGrove grove, string? foreignRootFolder = null) {
+    public static FileSymbol FromRelPathDcl(string relPath, CactusGrove grove, string? foreignRootFolder = null) {
         string[] parts = relPath.Split('\\', '/');
 
         for (int i = 0; i < parts.Length; i++)
@@ -37,11 +35,11 @@ public class FileID {
 
         string[] folders = parts[..^1];
 
-        return new FileID(folders, filename, foreignRootFolder);
+        return new FileSymbol(folders, filename, foreignRootFolder);
     }
 
     public override bool Equals(object? obj) {
-        if (obj is not FileID otherFileId)
+        if (obj is not FileSymbol otherFileId)
             return base.Equals(obj);
 
         if (Filename != otherFileId.Filename)
@@ -60,6 +58,4 @@ public class FileID {
     public string AsRelPath(char joinChar = '/') => String.Join(joinChar, Folders) + Filename;
     public string AsRelPathWExtention(char joinChar = '/') => AsRelPath(joinChar) + Extension;
     public override string ToString() => AsRelPath();
-
-    public string CPrefix => String.Join("_$_", Folders) + Filename + "_$$_";
 }

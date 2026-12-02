@@ -33,10 +33,10 @@ public class ErrorInstance {
         StartToken = startToken;
         EndToken = endToken;
 
-        Start = new CodePos(_errorHandler.FileID, startToken.Line, startToken.Column);
+        Start = new CodePos(_errorHandler.FileSymbol, startToken.Line, startToken.Column);
         int endTokenLength = endToken.Text.Length;
 
-        End = new CodePos(_errorHandler.FileID, endToken.Line, endToken.Column + endTokenLength);
+        End = new CodePos(_errorHandler.FileSymbol, endToken.Line, endToken.Column + endTokenLength);
     }
 
     public string AsPrettyString() => $"ERROR: {Start}\t\t[{Code:D4}]  {Title}";

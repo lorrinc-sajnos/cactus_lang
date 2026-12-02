@@ -3,9 +3,9 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions.ObjectReference;
 
-public class ObjectFieldRefExp(PrimaryExpression objExpression, FieldReference fieldReference) : PrimaryExpression {
+public class ObjectFieldRefExp(PrimaryExpression objExpression, Operators.ObjectReferences.FieldReference fieldReference) : PrimaryExpression {
     public PrimaryExpression Object { get; } = objExpression;
-    public FieldReference FieldReference { get; } = fieldReference;
+    public Operators.ObjectReferences.FieldReference FieldReference { get; } = fieldReference;
 
     public override bool IsLValue() => true;
 

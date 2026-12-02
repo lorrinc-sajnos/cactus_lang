@@ -1,4 +1,5 @@
 using CactusLang.Model.CodeStructure;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
 using CactusLang.Util;
@@ -8,7 +9,7 @@ namespace CactusLang.Model.Scopes;
 public class Scope {
     private List<Scope> _children;
 
-    private OrderedDictionary<string, FieldSymbol> _variables;
+    private OrderedDictionary<string, VariableSymbol> _variables;
 
     protected Scope() : this(null) { }
 
@@ -28,7 +29,7 @@ public class Scope {
 
     public Scope Parent { get; private set; }
 
-    public virtual FieldSymbol? GetVariable(string id) {
+    public virtual VariableSymbol? GetVariable(string id) {
         if (_variables.ContainsKey(id))
             return _variables[id];
         if (Parent != null)
@@ -42,7 +43,7 @@ public class Scope {
     /// </summary>
     /// <param name="field"></param>
     /// <returns>True, if a new variable was added.</returns>
-    public bool AddVariable(FieldSymbol field) {
+    public bool AddVariable(VariableSymbol field) {
         if (_variables.ContainsKey(field.Name)) {
             return false;
         }
@@ -56,7 +57,7 @@ public class Scope {
     /// </summary>
     /// <param name="signature"></param>
     /// <returns></returns>
-    public virtual CactusFunction? GetMatchingFunction(FuncCandidate cand) {
+    public virtual CactusMethod? GetMatchingFunction(FuncCandidate cand) {
         return Parent.GetMatchingFunction(cand);
     }
 

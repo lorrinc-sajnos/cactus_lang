@@ -1,5 +1,6 @@
 using CactusLang.Compiling.Codefiles;
 using CactusLang.Model.CodeStructure;
+using CactusLang.Model.CodeStructure.Entities;
 using CactusLang.Model.CodeStructure.Entities.Structs;
 using CactusLang.Model.Symbols;
 using CactusLang.Model.Types;
@@ -21,7 +22,7 @@ public class CactusGrove {
     public string SrcOutputFolder { get; }
     public string OutputFilePath { get; }
 
-    private readonly Dictionary<FileID, CactusFile> _files;
+    private readonly Dictionary<FileSymbol, CactusFile> _files;
 
     public CactusGrove(string rootFilePath) : this(new SourceFile(rootFilePath)) {
     }
@@ -31,7 +32,7 @@ public class CactusGrove {
         RootFolder = Path.GetDirectoryName(RootFilePath)!;
 
 
-        _files = new Dictionary<FileID, CactusFile>();
+        _files = new Dictionary<FileSymbol, CactusFile>();
         RootFile = CactusFile.CreateAndAddFile(this, rootFile);
 
         //Default entrypoint: function called main, with 0 args, returning an integer.
@@ -42,19 +43,19 @@ public class CactusGrove {
     }
 
     public CactusFile? AddFile(CactusFile file) {
-        if (_files.ContainsKey(file.ID)) throw new NotImplementedException("File already in dict!!!");
-        _files.Add(file.ID, file);
+        if (_files.ContainsKey(file.Symbol)) throw new NotImplementedException("File already in dict!!!");
+        _files.Add(file.Symbol, file);
         return file;
     }
 
-    public CactusFile AddFileFromID(FileID fileID) {
+    public CactusFile AddFileFromID(FileSymbol fileSymbol) {
         //Read in file from disk
 
         string absolutePath;
-        if (fileID.ForeignRoot == null)
-            absolutePath = Path.GetDirectoryName(RootFilePath) + PathFromID(fileID);
+        if (fileSymbol.ForeignRoot == null)
+            absolutePath = Path.GetDirectoryName(RootFilePath) + PathFromID(fileSymbol);
         else
-            absolutePath = fileID.ForeignRoot + PathFromID(fileID);
+            absolutePath = fileSymbol.ForeignRoot + PathFromID(fileSymbol);
 
         SourceFile srcFile = new SourceFile(absolutePath);
         CactusFile file = CactusFile.CreateAndAddFile(this, srcFile);
@@ -64,14 +65,14 @@ public class CactusGrove {
     public List<CactusStruct> GetAllStructs() {
         List<CactusStruct> structs = [];
         foreach (var file in _files.Values) {
-            structs.AddRange(file.DeclStructStore.GetStructs());
+            structs.AddRange(file.StructStore.GetAll());
         }
         return structs;
     }
 
 
-    public CactusFile? GetFile(FileID fileId) {
-        if (_files.TryGetValue(fileId, out var file))
+    public CactusFile? GetFile(FileSymbol fileSymbol) {
+        if (_files.TryGetValue(fileSymbol, out var file))
             return file;
         return null;
     }
@@ -94,11 +95,11 @@ public class CactusGrove {
         return $"{srcDir}/{Path.GetFileNameWithoutExtension(inputFile)}{fileExtention}";
     }
 
-    public string PathFromID(FileID fileID) {
-        return string.Join("/", fileID.Folders) + "/" + fileID.Filename + fileID.Extension;
+    public string PathFromID(FileSymbol fileSymbol) {
+        return string.Join("/", fileSymbol.Folders) + "/" + fileSymbol.Filename + fileSymbol.Extension;
     }
 
-    public FileFunction GetEntryPoint() => RootFile.Functions.GetExactFunction(_entryPointSymbol)!;
+    public CactusMethod GetEntryPoint() => RootFile.Methods.GetExactFunction(_entryPointSymbol)!;
 
 
     public bool HasErrors() => _files.Any(p => p.Value.HasErrors());

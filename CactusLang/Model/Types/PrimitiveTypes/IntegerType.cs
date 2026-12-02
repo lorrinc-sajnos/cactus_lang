@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics;
 using CactusLang.Model.Types.Literals;
 using INT = System.Numerics.BigInteger;
@@ -10,6 +11,17 @@ public class IntegerType : NumberType {
 
     private readonly HashSet<IntegerType> _subset;
 
+    public override bool CanImplicitCast(CactusType target) =>
+        target switch {
+            IntegerType intTarget =>
+                intTarget.LowerBound <= this.LowerBound
+                && intTarget.UpperBound <= this.UpperBound
+                && intTarget.Size >= this.Size,
+            FloatType => true,
+            _ => false
+        };
+
+    /*
     public override bool CanImplicitCastInto(NumberType superiorType) {
         if (superiorType is IntegerType superiorPrim) {
             return (superiorPrim._subset.Contains(this) || Equals(superiorPrim));
@@ -20,13 +32,13 @@ public class IntegerType : NumberType {
         }
 
         return false;
-    }
+    }*/
 
     public override bool IsUnsigned => !IsSigned;
     public bool IsSigned { get; }
-    
+
     public override bool IsInteger => true;
-    
+
 
     internal IntegerType(string id, PrimType kind, int size, long lower = 0x00, ulong upper = 0x00)
         : base(id, kind, size) {
@@ -84,7 +96,9 @@ public class IntegerType : NumberType {
     public static readonly IntegerType I08 = new("i08", PrimType.Integer, 1, -128, 127);
     public static readonly IntegerType I16 = new("i16", PrimType.Integer, 2, -32768, 32767);
     public static readonly IntegerType I32 = new("i32", PrimType.Integer, 4, -2147483648, 2147483647);
-    public static readonly IntegerType I64 = new("i64", PrimType.Integer, 8, -9223372036854775807);
+
+    public static readonly IntegerType I64 = new("i64", PrimType.Integer, 8, -9223372036854775807L,
+        9223372036854775807L);
 
     public static readonly IntegerType U08 = new("u08", PrimType.Uint, 1);
     public static readonly IntegerType U16 = new("u16", PrimType.Uint, 2);

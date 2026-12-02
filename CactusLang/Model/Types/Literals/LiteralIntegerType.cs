@@ -7,11 +7,11 @@ namespace CactusLang.Model.Types.Literals;
 /// <summary>
 /// This is the type of Integer literals. These are necessary, because literals value may vary when assigning, ie. '2' can be used as u08 and i08.
 /// </summary>
-public class LiteralIntegerType : NumberType {
+public class LiteralIntegerType : IntegerType {
     private List<CactusType> _canBeUsedAs;
 
     public BigInteger Value { get; }
-    public override string Name => $"Literal Integer ({Value})";
+    public override string Name => $"litint[{Value}]";
     
     public const char FLOAT_POSTFIX_SINGLE = 'f';
     public const char FLOAT_POSTFIX_DOUBLE = 'd';
@@ -27,7 +27,11 @@ public class LiteralIntegerType : NumberType {
         _canBeUsedAs = IntegerParser.GetLiteralTypes(value);
     }
 
-    public virtual bool CanBeUsedAs(CactusType superiorType) => Equals(superiorType);
+    public new bool CanBeUsedAs(CactusType superiorType) {
+        if (superiorType is not LiteralIntegerType intType) return false;
+        
+        return intType.LowerBound <= Value && Value <= intType.UpperBound;
+    }
     
     //Maybe slow but it runs
     public override bool CanImplicitCastInto(NumberType numberType) {

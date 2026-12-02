@@ -48,10 +48,10 @@ public class StructTable {
 
 
     private readonly HashSet<ulong> _methodIds = new();
-    private readonly OrderedDictionary<FunctionSignature, Metadata> _methods = new();
+    private readonly OrderedDictionary<MethodSymbol, Metadata> _methods = new();
     private void AddMethod(CactusMethod method) {
         var id = GetNewID(_methodIds);
-        _methods.Add(method.GetSignature, new Metadata(id));
+        _methods.Add(method.Symbol, new Metadata(id));
     }
     
     private HashSet<ulong> _fieldIds = new();

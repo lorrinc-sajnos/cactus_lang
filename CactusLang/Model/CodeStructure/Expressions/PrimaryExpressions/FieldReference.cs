@@ -3,7 +3,7 @@ using CactusLang.Model.Types;
 
 namespace CactusLang.Model.CodeStructure.Expressions.PrimaryExpressions;
 
-public class VarRef(FieldSymbol field) : PrimaryExpression {
+public class FieldReference(FieldSymbol field) : PrimaryExpression {
     public FieldSymbol Field { get; } = field;
     public string  VarName => Field.Name;
 

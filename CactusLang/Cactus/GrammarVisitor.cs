@@ -104,12 +104,6 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <return>The visitor result.</return>
 	Result VisitParentObj([NotNull] GrammarParser.ParentObjContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.fileVarDcl"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	/// <return>The visitor result.</return>
-	Result VisitFileVarDcl([NotNull] GrammarParser.FileVarDclContext context);
-	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.funcDclHeader"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
@@ -121,6 +115,12 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
 	Result VisitFuncDcl([NotNull] GrammarParser.FuncDclContext context);
+	/// <summary>
+	/// Visit a parse tree produced by <see cref="GrammarParser.funcBody"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	/// <return>The visitor result.</return>
+	Result VisitFuncBody([NotNull] GrammarParser.FuncBodyContext context);
 	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.funcLamdBody"/>.
 	/// </summary>
@@ -158,11 +158,11 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <return>The visitor result.</return>
 	Result VisitVarName([NotNull] GrammarParser.VarNameContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.fieldDcl"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.fileVarDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitFieldDcl([NotNull] GrammarParser.FieldDclContext context);
+	Result VisitFileVarDcl([NotNull] GrammarParser.FileVarDclContext context);
 	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.structName"/>.
 	/// </summary>
@@ -176,41 +176,41 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <return>The visitor result.</return>
 	Result VisitStructDcl([NotNull] GrammarParser.StructDclContext context);
 	/// <summary>
+	/// Visit a parse tree produced by <see cref="GrammarParser.toInterface"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	/// <return>The visitor result.</return>
+	Result VisitToInterface([NotNull] GrammarParser.ToInterfaceContext context);
+	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.structBody"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
 	Result VisitStructBody([NotNull] GrammarParser.StructBodyContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.className"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.implInterfaces"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitClassName([NotNull] GrammarParser.ClassNameContext context);
+	Result VisitImplInterfaces([NotNull] GrammarParser.ImplInterfacesContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.classDcl"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.methodDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitClassDcl([NotNull] GrammarParser.ClassDclContext context);
+	Result VisitMethodDcl([NotNull] GrammarParser.MethodDclContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.interfaces"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.methodDclHeader"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitInterfaces([NotNull] GrammarParser.InterfacesContext context);
+	Result VisitMethodDclHeader([NotNull] GrammarParser.MethodDclHeaderContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.classBody"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.fieldDcl"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitClassBody([NotNull] GrammarParser.ClassBodyContext context);
-	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.interfName"/>.
-	/// </summary>
-	/// <param name="context">The parse tree.</param>
-	/// <return>The visitor result.</return>
-	Result VisitInterfName([NotNull] GrammarParser.InterfNameContext context);
+	Result VisitFieldDcl([NotNull] GrammarParser.FieldDclContext context);
 	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.interfDcl"/>.
 	/// </summary>
@@ -224,17 +224,29 @@ public interface IGrammarVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <return>The visitor result.</return>
 	Result VisitInterfBody([NotNull] GrammarParser.InterfBodyContext context);
 	/// <summary>
+	/// Visit a parse tree produced by <see cref="GrammarParser.interfName"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	/// <return>The visitor result.</return>
+	Result VisitInterfName([NotNull] GrammarParser.InterfNameContext context);
+	/// <summary>
+	/// Visit a parse tree produced by <see cref="GrammarParser.interfFieldDcl"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	/// <return>The visitor result.</return>
+	Result VisitInterfFieldDcl([NotNull] GrammarParser.InterfFieldDclContext context);
+	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.funcSignature"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>
 	/// <return>The visitor result.</return>
 	Result VisitFuncSignature([NotNull] GrammarParser.FuncSignatureContext context);
 	/// <summary>
-	/// Visit a parse tree produced by <see cref="GrammarParser.codeBody"/>.
+	/// Visit a parse tree produced by <see cref="GrammarParser.codeBlock"/>.
 	/// </summary>
-	/// <param name="context">The parse tree.</param>
+	/// <param name="ctx">The parse tree.</param>
 	/// <return>The visitor result.</return>
-	Result VisitCodeBody([NotNull] GrammarParser.CodeBodyContext context);
+	Result VisitCodeBlock([NotNull] GrammarParser.CodeBlockContext ctx);
 	/// <summary>
 	/// Visit a parse tree produced by <see cref="GrammarParser.statement"/>.
 	/// </summary>

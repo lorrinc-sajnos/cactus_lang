@@ -66,7 +66,7 @@ public class FileTypeTable {
         int ptrLvl = rootTxt.Count(c => c == '*');
         var key = rootTxt[..^ptrLvl];
 
-        var innerMemHolder = parentFile.GetMemberHolder(key);
+        var innerMemHolder = parentFile.GetStruct(key);
 
         if (innerMemHolder == null)
             return _errorHandler.ErrorInType(CactusError.TYPE_NOT_FOUND, ctx, ctx.GetText());
